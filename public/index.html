@@ -30,6 +30,8 @@ section h2{font-size:28px;margin:0 0 4px} section h2 .gold-text{background:linea
 .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;transition:border-color .2s}
 .card:hover{border-color:var(--gold)}
 .card h3{margin:0 0 6px} .price{background:linear-gradient(120deg,var(--gold),var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;font-size:20px}
+.old-price{color:var(--muted2);text-decoration:line-through;font-size:15px;margin-inline-start:8px}
+.discount-badge{display:inline-block;background:linear-gradient(120deg,var(--gold),var(--gold2));color:#111;font-weight:800;font-size:13px;border-radius:999px;padding:2px 10px;margin-inline-start:8px}
 .proj-img{width:100%;height:180px;object-fit:cover;border-radius:10px;display:block;margin-bottom:10px;background:#222}
 .grid.featured .proj-img{height:210px}
 .profile-pic{width:48px;height:48px;border-radius:50%;object-fit:cover;object-position:center 18%;border:2px solid var(--gold);flex-shrink:0;box-shadow:0 0 0 3px rgba(201,164,92,.15)}
@@ -180,11 +182,18 @@ function renderFilters(){
   cats.forEach(c=>{const b=document.createElement('button'); const sv=STORE.services.find(s=>s.category===c); b.textContent=t(sv.category,sv.categoryEn); b.type='button';
     b.onclick=()=>{renderServices(c); [...f.children].forEach(x=>x.classList.remove('active')); b.classList.add('active')}; f.appendChild(b)});
 }
+function priceHtml(x){
+  let h='<p class="price">'+x.price.toLocaleString()+' جنيه</p>';
+  if(x.oldPrice && x.oldPrice>x.price){
+    h='<p><span class="price">'+x.price.toLocaleString()+' جنيه</span><span class="old-price">'+x.oldPrice.toLocaleString()+' جنيه</span></p><p><span class="discount-badge">خصم '+(x.oldPrice-x.price).toLocaleString()+' جنيه</span></p>';
+  }
+  return h;
+}
 function renderServices(cat){
   const g=document.getElementById('servicesGrid'); g.innerHTML='';
   STORE.services.filter(s=>cat==='all'||s.category===cat).forEach(s=>{
     const d=document.createElement('div'); d.className='card';
-    d.innerHTML='<h3>'+esc(t(s.name,s.nameEn))+'</h3><p class="muted">'+esc(t(s.desc||'',s.descEn||''))+'</p><p class="price">'+s.price.toLocaleString()+' جنيه</p>';
+    d.innerHTML='<h3>'+esc(t(s.name,s.nameEn))+'</h3><p class="muted">'+esc(t(s.desc||'',s.descEn||''))+'</p>'+priceHtml(s);
     const b=document.createElement('button'); b.textContent=lang==='en'?'Add to cart':'ضيف للسلة'; b.type='button';
     b.onclick=()=>{addToCart(s.id)}; d.appendChild(b); g.appendChild(d);
   });
@@ -192,7 +201,7 @@ function renderServices(cat){
 function renderPackages(){
   const g=document.getElementById('packagesGrid'); g.innerHTML='';
   STORE.packages.forEach(p=>{const d=document.createElement('div'); d.className='card';
-    d.innerHTML='<h3>'+esc(t(p.name,p.nameEn))+'</h3><p class="muted">'+esc(t(p.unit||'',p.unitEn||''))+'</p><ul>'+(lang==='en'?(p.featuresEn||p.features):p.features).map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul><p class="price">'+p.price.toLocaleString()+' جنيه</p>';
+    d.innerHTML='<h3>'+esc(t(p.name,p.nameEn))+'</h3><p class="muted">'+esc(t(p.unit||'',p.unitEn||''))+'</p><ul>'+(lang==='en'?(p.featuresEn||p.features):p.features).map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul>'+priceHtml(p);
     const b=document.createElement('button'); b.textContent=lang==='en'?'Add package':'ضيف الباقة'; b.type='button'; b.onclick=()=>{addToCart(p.id)}; d.appendChild(b); g.appendChild(d);});
 }
 function projectCard(p){
