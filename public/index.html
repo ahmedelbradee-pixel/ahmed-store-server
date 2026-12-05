@@ -49,7 +49,28 @@ label{display:block;margin:10px 0 4px;font-weight:600} input,select,textarea{wid
 .behance-cta{background:linear-gradient(135deg,#17171a,#1d1808);border:1px solid var(--line);border-radius:16px;padding:28px;text-align:center;margin:20px 0}
 .behance-cta .serif{font-size:26px;color:var(--gold2)}
 footer{border-top:1px solid var(--line);padding:24px 0 40px;text-align:center;color:var(--muted2)}
-@media(max-width:640px){.hero h1{font-size:30px}}
+.main-grid{display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:start}
+@media(max-width:900px){.main-grid{grid-template-columns:1fr}.summary{position:static}}
+@media(max-width:720px){
+  .hero{padding:36px 12px 28px} .hero h1{font-size:30px}
+  section h2{font-size:22px}
+  .wrap{padding:0 14px}
+  .nav{gap:8px;padding:10px 12px}
+  .nav a.navlink{display:none}
+  .brand{font-size:15px;gap:8px} .brand small{display:none}
+  .monogram{font-size:16px;padding:3px 8px}
+  .profile-pic{width:40px;height:40px}
+  .admin-link span{display:none}
+  #cartBtn,#langToggle{padding:8px 12px}
+  .tagline{letter-spacing:1px;font-size:11px}
+  .profile-hero{width:120px;height:120px}
+  .stats{gap:14px} .stats b{font-size:20px}
+  .behance-cta{padding:20px 14px} .behance-cta .serif{font-size:20px}
+  .cartbar{padding:10px 12px;font-size:14px;gap:8px}
+  .cartbar button{padding:8px 12px;white-space:nowrap}
+  .proj-img{height:160px}
+  .step{min-width:140px}
+}
 </style>
 </head>
 <body>
@@ -61,7 +82,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;text-align:center;co
   <a class="navlink" id="behanceNavLink" href="https://www.behance.net/ahmedelbradee" target="_blank" rel="noopener">Behance ↗</a>
   <div class="spacer"></div>
   <button class="ghost" id="langToggle" type="button">EN</button>
-  <a class="btn ghost" href="/admin.html">⚙ لوحة التحكم</a>
+  <a class="btn ghost admin-link" href="/admin.html">⚙ <span>لوحة التحكم</span></a>
   <button type="button" id="cartBtn">🛒 السلة (<span id="cartCount">0</span>)</button>
 </div></header>
 
@@ -86,7 +107,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;text-align:center;co
   <div class="step" id="step3Box"><b>٣ — الدفع والتأكيد</b><br><span class="muted">العربون والتأكيد في نفس الصفحة</span></div>
 </div>
 
-<div style="display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:start" id="mainGrid">
+<div class="main-grid" id="mainGrid">
 <div>
 <section id="services">
   <h2>خدمات التصميم <span class="gold-text">بأسعار واضحة</span></h2>
@@ -97,7 +118,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;text-align:center;co
 
 <section id="packages"><h2>باقات جاهزة <span class="gold-text">توفر عليك</span></h2><div class="grid" id="packagesGrid"></div></section>
 
-<section id="allwork"><h2>كل المشاريع <span class="gold-text">من البورتفوليو</span></h2><p class="muted">مشاريع حقيقية منشورة على حسابي — دوس على أي مشروع عشان تشوفه كامل على Behance.</p><div class="grid" id="projectsGrid"></div></section>
+<section id="allwork"><h2>بعض من المشاريع <span class="gold-text">من البورتفوليو</span></h2><p class="muted">مشاريع حقيقية منشورة على حسابي — دوس على أي مشروع عشان تشوفه كامل على Behance.</p><div class="grid" id="projectsGrid"></div></section>
 
 <div class="behance-cta">
   <div class="serif">BEHANCE</div>
