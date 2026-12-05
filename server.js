@@ -95,18 +95,18 @@ const DEFAULT_PACKAGES = [
   { id: 'pkg-month', name: 'باقة الشهر الكاملة', nameEn: 'Full Month Package', price: 3000, unit: '15 بوست', unitEn: '15 posts', features: ['15 تصميم سوشيال ميديا بالمحتوى', 'تنويع بين بوستات وكاروسيل', 'أسلوب بصري موحّد طول الشهر', 'جدولة تسليم على دفعات'], featuresEn: ['15 social designs with content', 'Mix of posts and carousels', 'Consistent visual style all month', 'Staged delivery schedule'] },
 ];
 const DEFAULT_PROJECTS = [
-  { title: 'TALKORA | Social Media Campaign', category: 'Social Media', url: 'https://www.behance.net/ahmedelbradee', image: '/assets/project-12.png' },
-  { title: 'ONE VISION — 3 Premium Cosmetic Campaigns', category: 'Cosmetics', url: 'https://www.behance.net/ahmedelbradee', image: '/assets/project-11.png' },
-  { title: 'DRAGON | Premium Gaming Café Brand Identity', category: 'Brand Identity', url: 'https://www.behance.net/ahmedelbradee', image: '/assets/project-02.png' },
-  { title: 'PIZZARO | Modern Pizza Brand Identity', category: 'Brand Identity', url: 'https://www.behance.net/ahmedelbradee', image: '/assets/project-01.png' },
-  { title: 'Restaurant Social Media Campaign Case Study', category: 'Social Media', url: 'https://www.behance.net/ahmedelbradee', image: '/assets/project-04.png' },
-  { title: 'Luxury Arabic Certificate Design – Blue & Red', category: 'Print', url: 'https://www.behance.net/ahmedelbradee', image: '/assets/project-03.png' },
-  { title: 'Arabic Language Academy Branding', category: 'Brand Identity', url: 'https://www.behance.net/ahmedelbradee', image: '/assets/project-07.png' },
-  { title: 'Sinbad Supermarket Branding | Visual Identity', category: 'Brand Identity', url: 'https://www.behance.net/ahmedelbradee', image: '/assets/project-05.png' },
-  { title: 'Discover Your Next Journey', category: 'Travel', url: 'https://www.behance.net/ahmedelbradee', image: '/assets/project-06.png' },
-  { title: 'Educational Instagram Post Design – Economics Teacher', category: 'Social Media', url: 'https://www.behance.net/ahmedelbradee', image: '/assets/project-10.png' },
-  { title: 'Al-Sawy | Cinematic Photography Brand Identity', category: 'Brand Identity', url: 'https://www.behance.net/ahmedelbradee', image: '/assets/project-09.png' },
-  { title: 'Travel Agency Social Media Designs', category: 'Social Media', url: 'https://www.behance.net/ahmedelbradee', image: '/assets/project-08.png' },
+  { title: 'TALKORA | Social Media Campaign', category: 'Social Media', url: 'https://www.behance.net/ahmedelbradee', image: '/assets/project-12.png', featured: false, app: 4, views: 23 },
+  { title: 'ONE VISION — 3 Premium Cosmetic Campaigns', category: 'Cosmetics', url: 'https://www.behance.net/ahmedelbradee', image: '/assets/project-11.png', featured: true, app: 7, views: 40 },
+  { title: 'DRAGON | Premium Gaming Café Brand Identity', category: 'Brand Identity', url: 'https://www.behance.net/ahmedelbradee', image: '/assets/project-02.png', featured: true, app: 22, views: 77 },
+  { title: 'PIZZARO | Modern Pizza Brand Identity', category: 'Brand Identity', url: 'https://www.behance.net/ahmedelbradee', image: '/assets/project-01.png', featured: true, app: 23, views: 109 },
+  { title: 'Restaurant Social Media Campaign Case Study', category: 'Social Media', url: 'https://www.behance.net/ahmedelbradee', image: '/assets/project-04.png', featured: true, app: 16, views: 37 },
+  { title: 'Luxury Arabic Certificate Design – Blue & Red', category: 'Print', url: 'https://www.behance.net/ahmedelbradee', image: '/assets/project-03.png', featured: true, app: 17, views: 53 },
+  { title: 'Arabic Language Academy Branding', category: 'Brand Identity', url: 'https://www.behance.net/ahmedelbradee', image: '/assets/project-07.png', featured: true, app: 14, views: 35 },
+  { title: 'Sinbad Supermarket Branding | Visual Identity', category: 'Brand Identity', url: 'https://www.behance.net/ahmedelbradee', image: '/assets/project-05.png', featured: false, app: 15, views: 30 },
+  { title: 'Discover Your Next Journey', category: 'Travel', url: 'https://www.behance.net/ahmedelbradee', image: '/assets/project-06.png', featured: false, app: 15, views: 26 },
+  { title: 'Educational Instagram Post Design – Economics Teacher', category: 'Social Media', url: 'https://www.behance.net/ahmedelbradee', image: '/assets/project-10.png', featured: false, app: 11, views: 25 },
+  { title: 'Al-Sawy | Cinematic Photography Brand Identity', category: 'Brand Identity', url: 'https://www.behance.net/ahmedelbradee', image: '/assets/project-09.png', featured: false, app: 12, views: 22 },
+  { title: 'Travel Agency Social Media Designs', category: 'Social Media', url: 'https://www.behance.net/ahmedelbradee', image: '/assets/project-08.png', featured: false, app: 13, views: 30 },
 ];
 function defaultDb() {
   return {
