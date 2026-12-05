@@ -17,6 +17,12 @@ label{display:block;margin:10px 0 4px;font-weight:600} input,select,textarea{wid
 .muted{color:var(--muted)} .tabs{display:flex;gap:8px;flex-wrap:wrap} .tabs button.active{background:var(--gold2)}
 table{width:100%;border-collapse:collapse} th,td{border-bottom:1px solid var(--border);padding:8px;text-align:right;vertical-align:top}
 .row{display:grid;grid-template-columns:1fr 120px 90px;gap:8px;align-items:center;margin:6px 0}
+.row5{display:grid;grid-template-columns:1fr 110px 110px 120px 44px;gap:8px;align-items:center;margin:6px 0}
+.row4{display:grid;grid-template-columns:1fr 110px 110px 44px;gap:8px;align-items:center;margin:6px 0}
+.rowp{display:grid;grid-template-columns:1fr 130px 44px;gap:8px;align-items:center;margin:6px 0}
+.del{background:#3a1414;color:#ff9a9a;border:1px solid #a33;padding:6px 10px}
+.addbox{background:#111;border:1px dashed var(--gold);border-radius:10px;padding:12px;margin-top:12px}
+.addbox h3{margin:0 0 6px}
 </style>
 </head>
 <body>
@@ -40,7 +46,8 @@ table{width:100%;border-collapse:collapse} th,td{border-bottom:1px solid var(--b
   <div class="tabs">
     <button type="button" class="active" data-tab="orders">الطلبات</button>
     <button type="button" data-tab="services">الخدمات والأسعار</button>
-    <button type="button" data-tab="packages">الباقات</button>
+    <button type="button" data-tab="packages">الباقات والعروض</button>
+    <button type="button" data-tab="projects">المشاريع</button>
     <button type="button" data-tab="settings">الإعدادات</button>
     <button type="button" data-tab="password">تغيير كلمة السر</button>
     <button type="button" class="ghost" id="logoutBtn">تسجيل الخروج</button>
@@ -49,9 +56,37 @@ table{width:100%;border-collapse:collapse} th,td{border-bottom:1px solid var(--b
 
   <div id="tab-orders" class="card"><h2>الطلبات</h2><div id="ordersList"><p class="muted">جارِ التحميل...</p></div></div>
 
-  <div id="tab-services" class="card" style="display:none"><h2>الخدمات والأسعار</h2><p class="muted">عدّل الاسم أو السعر ودوس حفظ — التعديل بيظهر فوراً في المتجر الرئيسي لأنه بيقرأ من نفس السيرفر.</p><div id="servicesList"></div><p><button type="button" id="saveServices">حفظ الخدمات</button></p></div>
+  <div id="tab-services" class="card" style="display:none"><h2>الخدمات والمنتجات</h2><p class="muted">عدّل الاسم أو السعر أو السعر قبل الخصم، واحذف أي خدمة، أو ضيف منتج جديد — دوس حفظ والتعديل بيظهر فوراً في المتجر الرئيسي.</p><div id="servicesList"></div>
+    <div class="addbox"><h3>➕ إضافة منتج / خدمة جديدة</h3>
+      <label>اسم الخدمة</label><input id="newSvcName" placeholder="مثال: تصميم بوستر">
+      <label>السعر (جنيه)</label><input id="newSvcPrice" type="number" min="0" placeholder="500">
+      <label>السعر قبل الخصم (اختياري — لو فاضي مفيش خصم)</label><input id="newSvcOld" type="number" min="0" placeholder="800">
+      <label>التصنيف</label><select id="newSvcCat"><option value="identity">هوية بصرية</option><option value="social">سوشيال ميديا</option><option value="print">مطبوعات</option><option value="digital">ديجيتال</option></select>
+      <label>وصف مختصر</label><input id="newSvcDesc" placeholder="وصف الخدمة للعميل">
+      <p><button type="button" id="addServiceBtn">إضافة الخدمة للقائمة</button></p>
+    </div>
+    <p><button type="button" id="saveServices">حفظ الخدمات</button></p></div>
 
-  <div id="tab-packages" class="card" style="display:none"><h2>الباقات</h2><div id="packagesList"></div><p><button type="button" id="savePackages">حفظ الباقات</button></p></div>
+  <div id="tab-packages" class="card" style="display:none"><h2>الباقات والعروض</h2><p class="muted">عدّل أو احذف أي باقة، أو ضيف عرض جديد — دوس حفظ والتعديل بيظهر فوراً في المتجر الرئيسي.</p><div id="packagesList"></div>
+    <div class="addbox"><h3>➕ إضافة باقة / عرض جديد</h3>
+      <label>اسم الباقة</label><input id="newPkgName" placeholder="مثال: باقة رمضان">
+      <label>السعر (جنيه)</label><input id="newPkgPrice" type="number" min="0" placeholder="2000">
+      <label>السعر قبل الخصم (اختياري)</label><input id="newPkgOld" type="number" min="0" placeholder="3000">
+      <label>الوحدة / المحتوى (مثال: 10 بوستات)</label><input id="newPkgUnit" placeholder="10 بوستات">
+      <label>المميزات (سطر لكل ميزة)</label><textarea id="newPkgFeatures" rows="3" placeholder="10 تصاميم سوشيال ميديا&#10;تصميم مخصص على هوية البراند"></textarea>
+      <p><button type="button" id="addPackageBtn">إضافة الباقة للقائمة</button></p>
+    </div>
+    <p><button type="button" id="savePackages">حفظ الباقات</button></p></div>
+
+  <div id="tab-projects" class="card" style="display:none"><h2>المشاريع</h2><p class="muted">مشاريع البورتفوليو اللي ظاهرة في المتجر — عدّل أو احذف، أو ضيف مشروع جديد. علّم على "مميز" عشان يظهر في قسم أجمل الأعمال.</p><div id="projectsList"></div>
+    <div class="addbox"><h3>➕ إضافة مشروع جديد</h3>
+      <label>عنوان المشروع</label><input id="newProjTitle" placeholder="مثال: هوية كافيه جديدة">
+      <label>التصنيف</label><input id="newProjCat" placeholder="هوية بصرية">
+      <label>رابط صورة المشروع</label><input id="newProjImg" dir="ltr" placeholder="/assets/project-13.png أو رابط صورة">
+      <label><input type="checkbox" id="newProjFeat" style="width:auto"> مشروع مميز (يظهر في أجمل الأعمال)</label>
+      <p><button type="button" id="addProjectBtn">إضافة المشروع للقائمة</button></p>
+    </div>
+    <p><button type="button" id="saveProjects">حفظ المشاريع</button></p></div>
 
   <div id="tab-settings" class="card" style="display:none"><h2>الإعدادات</h2>
     <label>رقم الواتساب</label><input id="setWhatsapp" dir="ltr">
@@ -92,13 +127,13 @@ document.getElementById('pw').addEventListener('keydown',e=>{if(e.key==='Enter')
 document.getElementById('logoutBtn').onclick=async()=>{try{await fetch('/api/admin/logout',{headers:{'x-admin-token':token}})}catch(e){} token=''; localStorage.removeItem('adminToken'); document.getElementById('panel').style.display='none'; document.getElementById('loginCard').style.display='block';};
 document.querySelectorAll('.tabs button[data-tab]').forEach(b=>{b.onclick=()=>{
   document.querySelectorAll('.tabs button[data-tab]').forEach(x=>x.classList.remove('active')); b.classList.add('active');
-  ['orders','services','packages','settings','password'].forEach(t=>document.getElementById('tab-'+t).style.display=t===b.dataset.tab?'block':'none');
+  ['orders','services','packages','projects','settings','password'].forEach(t=>document.getElementById('tab-'+t).style.display=t===b.dataset.tab?'block':'none');
   if(b.dataset.tab==='orders') loadOrders();
 };});
 async function openPanel(){
   document.getElementById('loginCard').style.display='none'; document.getElementById('panel').style.display='block';
   try{store=await (await fetch('/api/store',{cache:'no-store'})).json();}catch(e){}
-  if(store){renderServicesEditor(); renderPackagesEditor();
+  if(store){renderServicesEditor(); renderPackagesEditor(); renderProjectsEditor();
     document.getElementById('setWhatsapp').value=store.whatsapp||'';
     document.getElementById('setDeposit').value=store.depositPercent; document.getElementById('setFree').value=store.freeRounds;
     document.getElementById('setExtra').value=store.extraPercent; document.getElementById('setBehance').value=store.behance||'';}
@@ -113,29 +148,89 @@ async function loadOrders(){
 }
 function renderServicesEditor(){
   const box=document.getElementById('servicesList'); box.innerHTML='';
-  store.services.forEach((s,i)=>{const d=document.createElement('div'); d.className='row';
-    d.innerHTML='<input data-k="name" data-i="'+i+'" value="'+esc(s.name)+'"><input data-k="price" data-i="'+i+'" type="number" value="'+s.price+'"><span class="muted">'+esc(s.category)+'</span>'; box.appendChild(d);});
+  const head=document.createElement('div'); head.className='row5 muted'; head.innerHTML='<span>الاسم</span><span>السعر</span><span>قبل الخصم</span><span>التصنيف</span><span></span>'; box.appendChild(head);
+  store.services.forEach((s,i)=>{const d=document.createElement('div'); d.className='row5';
+    d.innerHTML='<input data-k="name" data-i="'+i+'" value="'+esc(s.name)+'"><input data-k="price" data-i="'+i+'" type="number" min="0" value="'+s.price+'"><input data-k="oldPrice" data-i="'+i+'" type="number" min="0" placeholder="—" value="'+(s.oldPrice||'')+'"><select data-k="category" data-i="'+i+'">'+['identity','social','print','digital'].map(c=>'<option value="'+c+'"'+(s.category===c?' selected':'')+'>'+c+'</option>').join('')+'</select><button type="button" class="del" data-del-svc="'+i+'">✕</button>'; box.appendChild(d);});
+  box.querySelectorAll('[data-del-svc]').forEach(b=>b.onclick=()=>{if(confirm('تحذف الخدمة دي من المتجر؟')){store.services.splice(Number(b.dataset.delSvc),1); renderServicesEditor();}});
 }
 function renderPackagesEditor(){
   const box=document.getElementById('packagesList'); box.innerHTML='';
-  store.packages.forEach((p,i)=>{const d=document.createElement('div'); d.className='row';
-    d.innerHTML='<input data-k="name" data-i="'+i+'" value="'+esc(p.name)+'"><input data-k="price" data-i="'+i+'" type="number" value="'+p.price+'"><span class="muted">'+esc(p.unit||'')+'</span>'; box.appendChild(d);});
+  const head=document.createElement('div'); head.className='row5 muted'; head.innerHTML='<span>الاسم</span><span>السعر</span><span>قبل الخصم</span><span>الوحدة</span><span></span>'; box.appendChild(head);
+  store.packages.forEach((p,i)=>{const d=document.createElement('div'); d.className='row5';
+    d.innerHTML='<input data-k="name" data-i="'+i+'" value="'+esc(p.name)+'"><input data-k="price" data-i="'+i+'" type="number" min="0" value="'+p.price+'"><input data-k="oldPrice" data-i="'+i+'" type="number" min="0" placeholder="—" value="'+(p.oldPrice||'')+'"><input data-k="unit" data-i="'+i+'" value="'+esc(p.unit||'')+'"><button type="button" class="del" data-del-pkg="'+i+'">✕</button>'; box.appendChild(d);});
+  box.querySelectorAll('[data-del-pkg]').forEach(b=>b.onclick=()=>{if(confirm('تحذف الباقة دي من المتجر؟')){store.packages.splice(Number(b.dataset.delPkg),1); renderPackagesEditor();}});
+}
+function renderProjectsEditor(){
+  const box=document.getElementById('projectsList'); box.innerHTML='';
+  store.projects.forEach((p,i)=>{const d=document.createElement('div'); d.className='rowp';
+    d.innerHTML='<span><b>'+esc(p.title)+'</b><br><span class="muted">'+esc(p.category||'')+(p.featured?' • ⭐ مميز':'')+'</span></span><input data-k="image" data-i="'+i+'" dir="ltr" value="'+esc(p.image||'')+'" placeholder="رابط الصورة"><button type="button" class="del" data-del-proj="'+i+'">✕</button>'; box.appendChild(d);});
+  box.querySelectorAll('[data-del-proj]').forEach(b=>b.onclick=()=>{if(confirm('تحذف المشروع ده من المتجر؟')){store.projects.splice(Number(b.dataset.delProj),1); renderProjectsEditor();}});
 }
 function collectList(box, orig){
   return orig.map((x,i)=>{
     const nameEl=box.querySelector('[data-k="name"][data-i="'+i+'"]');
     const priceEl=box.querySelector('[data-k="price"][data-i="'+i+'"]');
-    return {...x, name:nameEl?nameEl.value:x.name, price:priceEl?Number(priceEl.value)||0:x.price};
+    const oldEl=box.querySelector('[data-k="oldPrice"][data-i="'+i+'"]');
+    const catEl=box.querySelector('[data-k="category"][data-i="'+i+'"]');
+    const unitEl=box.querySelector('[data-k="unit"][data-i="'+i+'"]');
+    const out={...x,
+      name:nameEl?nameEl.value:x.name,
+      price:priceEl?Number(priceEl.value)||0:x.price,
+      oldPrice:oldEl?(oldEl.value===''?undefined:Number(oldEl.value)||0):x.oldPrice};
+    if(catEl) out.category=catEl.value;
+    if(unitEl) out.unit=unitEl.value;
+    if(out.oldPrice===undefined) delete out.oldPrice;
+    return out;
   });
 }
+document.getElementById('addServiceBtn').onclick=()=>{
+  const name=document.getElementById('newSvcName').value.trim();
+  const price=Number(document.getElementById('newSvcPrice').value)||0;
+  if(!name||!price){showMsg('اكتب اسم الخدمة وسعرها الأول.'); return;}
+  const oldV=document.getElementById('newSvcOld').value;
+  const svc={name, price, category:document.getElementById('newSvcCat').value, desc:document.getElementById('newSvcDesc').value.trim(), nameEn:'', descEn:''};
+  if(oldV) svc.oldPrice=Number(oldV);
+  store.services.push(svc); renderServicesEditor();
+  ['newSvcName','newSvcPrice','newSvcOld','newSvcDesc'].forEach(id=>document.getElementById(id).value='');
+  showMsg('✅ اتضافت الخدمة للقائمة — دوس "حفظ الخدمات" عشان تظهر في المتجر.',true);
+};
+document.getElementById('addPackageBtn').onclick=()=>{
+  const name=document.getElementById('newPkgName').value.trim();
+  const price=Number(document.getElementById('newPkgPrice').value)||0;
+  if(!name||!price){showMsg('اكتب اسم الباقة وسعرها الأول.'); return;}
+  const oldV=document.getElementById('newPkgOld').value;
+  const feats=document.getElementById('newPkgFeatures').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  const pkg={name, price, unit:document.getElementById('newPkgUnit').value.trim(), features:feats, featuresEn:[], nameEn:''};
+  if(oldV) pkg.oldPrice=Number(oldV);
+  store.packages.push(pkg); renderPackagesEditor();
+  ['newPkgName','newPkgPrice','newPkgOld','newPkgUnit','newPkgFeatures'].forEach(id=>document.getElementById(id).value='');
+  showMsg('✅ اتضافت الباقة للقائمة — دوس "حفظ الباقات" عشان تظهر في المتجر.',true);
+};
+document.getElementById('addProjectBtn').onclick=()=>{
+  const title=document.getElementById('newProjTitle').value.trim();
+  if(!title){showMsg('اكتب عنوان المشروع الأول.'); return;}
+  store.projects.push({title, category:document.getElementById('newProjCat').value.trim(), image:document.getElementById('newProjImg').value.trim(), url:store.behance||'https://www.behance.net/ahmedelbradee', featured:document.getElementById('newProjFeat').checked, app:0, views:0});
+  renderProjectsEditor();
+  ['newProjTitle','newProjCat','newProjImg'].forEach(id=>document.getElementById(id).value=''); document.getElementById('newProjFeat').checked=false;
+  showMsg('✅ اتضاف المشروع للقائمة — دوس "حفظ المشاريع" عشان يظهر في المتجر.',true);
+};
+document.getElementById('saveProjects').onclick=async()=>{
+  try{
+    const projects=store.projects.map((p,i)=>{
+      const imgEl=document.getElementById('projectsList').querySelector('[data-k="image"][data-i="'+i+'"]');
+      return {...p, image:imgEl?imgEl.value:p.image};
+    });
+    await api('/api/admin/services',{method:'POST',body:JSON.stringify({projects})}); showMsg('✅ اتحفظت المشاريع — المتجر الرئيسي اتحدث فوراً.',true); store.projects=projects;
+  }catch(e){showMsg(esc(e.message));}
+};
 document.getElementById('saveServices').onclick=async()=>{
   try{const services=collectList(document.getElementById('servicesList'), store.services);
-    await api('/api/admin/services',{method:'POST',body:JSON.stringify({services})}); showMsg('✅ اتحفظت الأسعار — المتجر الرئيسي اتحدث فوراً.',true); store.services=services;
+    await api('/api/admin/services',{method:'POST',body:JSON.stringify({services, replaceServices:true})}); showMsg('✅ اتحفظت الخدمات — المتجر الرئيسي اتحدث فوراً.',true); store.services=services;
   }catch(e){showMsg(esc(e.message));}
 };
 document.getElementById('savePackages').onclick=async()=>{
   try{const packages=collectList(document.getElementById('packagesList'), store.packages);
-    await api('/api/admin/services',{method:'POST',body:JSON.stringify({packages})}); showMsg('✅ اتحفظت الباقات — المتجر الرئيسي اتحدث فوراً.',true); store.packages=packages;
+    await api('/api/admin/services',{method:'POST',body:JSON.stringify({packages, replacePackages:true})}); showMsg('✅ اتحفظت الباقات — المتجر الرئيسي اتحدث فوراً.',true); store.packages=packages;
   }catch(e){showMsg(esc(e.message));}
 };
 document.getElementById('saveSettings').onclick=async()=>{

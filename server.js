@@ -214,7 +214,6 @@ app.post('/api/orders', (req, res) => {
     colorsAvoid: String(b.colorsAvoid || ''),
     referenceLinks: String(b.referenceLinks || ''),
     deliveryDate: String(b.deliveryDate || ''),
-    budget: String(b.budget || ''),
     notes: String(b.notes || ''),
     items, total, deposit,
     remaining: total - deposit,
@@ -278,6 +277,7 @@ app.post('/api/admin/settings', requireAdmin, (req, res) => {
 // Admin: update services and packages (merges by id; immediately reflected in GET /api/store)
 app.post('/api/admin/services', requireAdmin, (req, res) => {
   const b = req.body || {};
+  function newId(prefix) { return prefix + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   function mergeList(current, incoming, mapFn) {
     const byId = new Map(current.map((x) => [x.id, x]));
     incoming.forEach((x, idx) => {
@@ -287,33 +287,60 @@ app.post('/api/admin/services', requireAdmin, (req, res) => {
     });
     return [...byId.values()];
   }
+  // Full replace (used by the admin panel when adding or deleting items):
+  // the sent list becomes the whole catalog, new items get a fresh id.
+  function replaceList(incoming, mapFn) {
+    return incoming.map((x, idx) => mapFn(x, idx)).filter((m) => m && m.name);
+  }
   if (Array.isArray(b.services)) {
-    db.services = mergeList(db.services, b.services, (x, i) => ({
-      id: String(x.id || `service-${i}`),
-      name: String(x.name || ''),
-      nameEn: String(x.nameEn || ''),
-      price: Math.max(0, Number(x.price) || 0),
-      category: String(x.category || 'identity'),
-      categoryEn: String(x.categoryEn || ''),
-      desc: String(x.desc || ''),
-      descEn: String(x.descEn || ''),
-    }));
+    const mapSvc = (x, i) => {
+      const m = {
+        id: String(x.id || newId('svc')),
+        name: String(x.name || ''),
+        nameEn: String(x.nameEn || ''),
+        price: Math.max(0, Number(x.price) || 0),
+        oldPrice: x.oldPrice !== undefined && x.oldPrice !== '' && x.oldPrice !== null ? Math.max(0, Number(x.oldPrice) || 0) : undefined,
+        category: String(x.category || 'identity'),
+        categoryEn: String(x.categoryEn || ''),
+        desc: String(x.desc || ''),
+        descEn: String(x.descEn || ''),
+      };
+      if (m.oldPrice === undefined) delete m.oldPrice;
+      return m;
+    };
+    db.services = b.replaceServices ? replaceList(b.services, mapSvc) : mergeList(db.services, b.services, mapSvc);
   }
   if (Array.isArray(b.packages)) {
-    db.packages = mergeList(db.packages, b.packages, (x, i) => ({
-      id: String(x.id || `pkg-${i}`),
-      name: String(x.name || ''),
-      nameEn: String(x.nameEn || ''),
-      price: Math.max(0, Number(x.price) || 0),
-      unit: String(x.unit || ''),
-      unitEn: String(x.unitEn || ''),
-      features: Array.isArray(x.features) ? x.features.map(String) : [],
-      featuresEn: Array.isArray(x.featuresEn) ? x.featuresEn.map(String) : [],
+    const mapPkg = (x, i) => {
+      const m = {
+        id: String(x.id || newId('pkg')),
+        name: String(x.name || ''),
+        nameEn: String(x.nameEn || ''),
+        price: Math.max(0, Number(x.price) || 0),
+        oldPrice: x.oldPrice !== undefined && x.oldPrice !== '' && x.oldPrice !== null ? Math.max(0, Number(x.oldPrice) || 0) : undefined,
+        unit: String(x.unit || ''),
+        unitEn: String(x.unitEn || ''),
+        features: Array.isArray(x.features) ? x.features.map(String) : [],
+        featuresEn: Array.isArray(x.featuresEn) ? x.featuresEn.map(String) : [],
+      };
+      if (m.oldPrice === undefined) delete m.oldPrice;
+      return m;
+    };
+    db.packages = b.replacePackages ? replaceList(b.packages, mapPkg) : mergeList(db.packages, b.packages, mapPkg);
+  }
+  if (Array.isArray(b.projects)) {
+    db.projects = b.projects.filter((p) => p && p.title).map((p) => ({
+      title: String(p.title || ''),
+      category: String(p.category || ''),
+      url: String(p.url || 'https://www.behance.net/ahmedelbradee'),
+      image: String(p.image || ''),
+      featured: !!p.featured,
+      app: Number(p.app) || 0,
+      views: Number(p.views) || 0,
     }));
   }
-  if (Array.isArray(b.projects)) db.projects = b.projects;
   saveDb();
-  res.json({ ok: true, services: db.services, packages: db.packages });
+  res.json({ ok: true, services: db.services, packages: db.packages, projects: db.projects });
 });
 // Admin: change password (server-side, stored as salted hash only)
 app.post('/api/admin/change-password', requireAdmin, (req, res) => {
