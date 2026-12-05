@@ -21,6 +21,9 @@ button.ghost,.btn.ghost{background:transparent;color:var(--gold2);border:1px sol
 .muted{color:var(--muted)} section{padding:28px 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
 .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px}
+.proj-img{width:100%;height:180px;object-fit:cover;border-radius:10px;display:block;margin-bottom:10px;background:#222}
+.profile-pic{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);vertical-align:middle}
+.profile-hero{width:150px;height:150px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);box-shadow:0 0 0 6px #241c0a;margin:6px auto 10px;display:block}
 .card h3{margin:0 0 6px} .price{color:var(--gold2);font-weight:800;font-size:20px}
 .filters button{margin:4px} .filters button.active{background:var(--gold2)}
 .steps{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
@@ -37,7 +40,7 @@ label{display:block;margin:10px 0 4px;font-weight:600} input,select,textarea{wid
 </head>
 <body>
 <header><div class="nav wrap">
-  <div class="brand">أحمد البرادعي<small>AHMED EL-BRADEE • GRAPHIC DESIGNER</small></div>
+  <div class="brand"><img class="profile-pic" id="brandAvatar" src="/assets/profile.jpg" alt="أحمد البرادعي"> أحمد البرادعي<small>AHMED EL-BRADEE • GRAPHIC DESIGNER</small></div>
   <a class="navlink" href="#services">الخدمات</a>
   <a class="navlink" href="#work">أعمالي</a>
   <a class="navlink" href="#packages">الباقات</a>
@@ -49,6 +52,7 @@ label{display:block;margin:10px 0 4px;font-weight:600} input,select,textarea{wid
 
 <main class="wrap">
 <section class="hero">
+  <img class="profile-hero" id="heroAvatar" src="/assets/profile.jpg" alt="أحمد البرادعي">
   <span class="badge">● متاح لاستقبال مشاريع جديدة</span>
   <h1 data-i18n="hero_h1">هوية بصرية <span class="gold-text">فاخرة</span><br>تخلي براندك يتشاف ومايتنسيش</h1>
   <p class="tagline">PREMIUM • EFFECTIVE • UNFORGETTABLE</p>
@@ -126,6 +130,7 @@ async function loadStore(){
   const r=await fetch('/api/store',{cache:'no-store'}); STORE=await r.json();
   document.getElementById('depositPct').textContent=STORE.depositPercent;
   document.getElementById('behanceLink').href=STORE.behance;
+  if(STORE.profileImage){document.getElementById('brandAvatar').src=STORE.profileImage; document.getElementById('heroAvatar').src=STORE.profileImage;}
   document.getElementById('whatsappNote').textContent='بعد التأكيد تقدر تبعت ملخص الطلب واتساب لأحمد على '+STORE.whatsapp;
   document.getElementById('rulesBox').innerHTML='<b>قواعد الشغل:</b><br>• عربون '+STORE.depositPercent+'% لبدء الشغل، والباقي قبل التسليم.<br>• ليك '+STORE.freeRounds+' جولات تعديلات مجانية، وبعدها '+STORE.extraPercent+'% من قيمة المشروع لكل جولة إضافية.';
   renderFilters(); renderServices('all'); renderPackages(); renderProjects(); renderCart();
@@ -157,7 +162,8 @@ function renderPackages(){
 function renderProjects(){
   const g=document.getElementById('projectsGrid'); g.innerHTML='';
   STORE.projects.forEach(p=>{const d=document.createElement('div'); d.className='card';
-    d.innerHTML='<h3>'+esc(p.title)+'</h3><p class="muted">'+esc(p.category)+'</p><a href="'+esc(p.url)+'" target="_blank" rel="noopener">Behance ↗</a>'; g.appendChild(d);});
+    const img=p.image?'<img class="proj-img" src="'+esc(p.image)+'" alt="'+esc(p.title)+'" loading="lazy">':'';
+    d.innerHTML=img+'<h3>'+esc(p.title)+'</h3><p class="muted">'+esc(p.category)+'</p><a href="'+esc(p.url)+'" target="_blank" rel="noopener">Behance ↗</a>'; g.appendChild(d);});
 }
 function addToCart(id){const ex=cart.find(i=>i.id===id); if(ex) ex.qty++; else cart.push({id,qty:1}); renderCart();}
 function cartTotal(){let tot=0; const by=new Map([...STORE.services,...STORE.packages].map(x=>[x.id,x])); cart.forEach(i=>{const f=by.get(i.id); if(f) tot+=f.price*i.qty}); return tot;}
