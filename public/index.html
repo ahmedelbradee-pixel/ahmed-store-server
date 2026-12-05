@@ -26,14 +26,12 @@ button.ghost,.btn.ghost{background:transparent;color:var(--gold2);border:1px sol
 .muted{color:var(--muted)} section{padding:28px 0}
 section h2{font-size:28px;margin:0 0 4px} section h2 .gold-text{background:linear-gradient(120deg,var(--gold3),var(--gold) 35%,var(--gold2) 55%,var(--gold) 75%,var(--gold3));-webkit-background-clip:text;background-clip:text;color:transparent}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
-.grid.featured{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
 .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;transition:border-color .2s}
 .card:hover{border-color:var(--gold)}
 .card h3{margin:0 0 6px} .price{background:linear-gradient(120deg,var(--gold),var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;font-size:20px}
 .old-price{color:var(--muted2);text-decoration:line-through;font-size:15px;margin-inline-start:8px}
 .discount-badge{display:inline-block;background:linear-gradient(120deg,var(--gold),var(--gold2));color:#111;font-weight:800;font-size:13px;border-radius:999px;padding:2px 10px;margin-inline-start:8px}
 .proj-img{width:100%;height:180px;object-fit:cover;border-radius:10px;display:block;margin-bottom:10px;background:#222}
-.grid.featured .proj-img{height:210px}
 .profile-pic{width:48px;height:48px;border-radius:50%;object-fit:cover;object-position:center 18%;border:2px solid var(--gold);flex-shrink:0;box-shadow:0 0 0 3px rgba(201,164,92,.15)}
 .profile-hero{width:150px;height:150px;border-radius:50%;object-fit:cover;object-position:center 18%;border:3px solid var(--gold);box-shadow:0 0 0 6px rgba(201,164,92,.15);margin:6px auto 10px;display:block}
 .stats{display:flex;gap:22px;justify-content:center;flex-wrap:wrap;margin:18px 0}
@@ -58,7 +56,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;text-align:center;co
 <header><div class="nav wrap">
   <div class="brand"><span class="monogram">AE</span><img class="profile-pic" id="brandAvatar" src="/assets/profile.jpg" alt="أحمد البرادعي"><span>أحمد البرادعي<small>AHMED EL-BRADEE • GRAPHIC DESIGNER</small></span></div>
   <a class="navlink" href="#services">الخدمات</a>
-  <a class="navlink" href="#work">أعمالي</a>
+  <a class="navlink" href="#allwork">أعمالي</a>
   <a class="navlink" href="#packages">الباقات</a>
   <a class="navlink" id="behanceNavLink" href="https://www.behance.net/ahmedelbradee" target="_blank" rel="noopener">Behance ↗</a>
   <div class="spacer"></div>
@@ -98,8 +96,6 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;text-align:center;co
 </section>
 
 <section id="packages"><h2>باقات جاهزة <span class="gold-text">توفر عليك</span></h2><div class="grid" id="packagesGrid"></div></section>
-
-<section id="work"><h2>أجمل أعمالي <span class="gold-text">على Behance</span></h2><p class="muted">أجمل مشاريعي وأعلاها تفاعلاً على Behance — دوس على أي مشروع عشان تشوفه كامل هناك.</p><div class="grid featured" id="featuredGrid"></div></section>
 
 <section id="allwork"><h2>كل المشاريع <span class="gold-text">من البورتفوليو</span></h2><p class="muted">مشاريع حقيقية منشورة على حسابي — دوس على أي مشروع عشان تشوفه كامل على Behance.</p><div class="grid" id="projectsGrid"></div></section>
 
@@ -192,7 +188,8 @@ function renderServices(cat){
   const g=document.getElementById('servicesGrid'); g.innerHTML='';
   STORE.services.filter(s=>cat==='all'||s.category===cat).forEach(s=>{
     const d=document.createElement('div'); d.className='card';
-    d.innerHTML='<h3>'+esc(t(s.name,s.nameEn))+'</h3><p class="muted">'+esc(t(s.desc||'',s.descEn||''))+'</p>'+priceHtml(s);
+    const img=s.image?'<img class="proj-img" src="'+esc(s.image)+'" alt="'+esc(t(s.name,s.nameEn))+'" loading="lazy">':'';
+    d.innerHTML=img+'<h3>'+esc(t(s.name,s.nameEn))+'</h3><p class="muted">'+esc(t(s.desc||'',s.descEn||''))+'</p>'+priceHtml(s);
     const b=document.createElement('button'); b.textContent=lang==='en'?'Add to cart':'ضيف للسلة'; b.type='button';
     b.onclick=()=>{addToCart(s.id)}; d.appendChild(b); g.appendChild(d);
   });
@@ -200,7 +197,8 @@ function renderServices(cat){
 function renderPackages(){
   const g=document.getElementById('packagesGrid'); g.innerHTML='';
   STORE.packages.forEach(p=>{const d=document.createElement('div'); d.className='card';
-    d.innerHTML='<h3>'+esc(t(p.name,p.nameEn))+'</h3><p class="muted">'+esc(t(p.unit||'',p.unitEn||''))+'</p><ul>'+(lang==='en'?(p.featuresEn||p.features):p.features).map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul>'+priceHtml(p);
+    const img=p.image?'<img class="proj-img" src="'+esc(p.image)+'" alt="'+esc(t(p.name,p.nameEn))+'" loading="lazy">':'';
+    d.innerHTML=img+'<h3>'+esc(t(p.name,p.nameEn))+'</h3><p class="muted">'+esc(t(p.unit||'',p.unitEn||''))+'</p><ul>'+(lang==='en'?(p.featuresEn||p.features):p.features).map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul>'+priceHtml(p);
     const b=document.createElement('button'); b.textContent=lang==='en'?'Add package':'ضيف الباقة'; b.type='button'; b.onclick=()=>{addToCart(p.id)}; d.appendChild(b); g.appendChild(d);});
 }
 function projectCard(p){
@@ -211,9 +209,6 @@ function projectCard(p){
   return d;
 }
 function renderProjects(){
-  const fg=document.getElementById('featuredGrid'); fg.innerHTML='';
-  const featured=STORE.projects.filter(p=>p.featured);
-  (featured.length?featured:STORE.projects.slice(0,6)).forEach(p=>fg.appendChild(projectCard(p)));
   const g=document.getElementById('projectsGrid'); g.innerHTML='';
   STORE.projects.forEach(p=>g.appendChild(projectCard(p)));
 }

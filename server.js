@@ -73,26 +73,26 @@ function currentAdminHash() {
 
 // ---------- default data ----------
 const DEFAULT_SERVICES = [
-  { id: 'logo-pro', name: 'تصميم لوجو احترافي', nameEn: 'Professional Logo Design', price: 2500, oldPrice: 3500, category: 'identity', categoryEn: 'Brand Identity', desc: 'لوجو احترافي بمفاهيم متعددة وملفات جاهزة', descEn: 'Professional logo with multiple concepts and ready files' },
-  { id: 'identity-full', name: 'هوية بصرية كاملة', nameEn: 'Full Visual Identity', price: 9900, oldPrice: 15000, category: 'identity', categoryEn: 'Brand Identity', desc: 'هوية كاملة: لوجو، ألوان، خطوط، وملفات الطباعة والنشر', descEn: 'Complete identity: logo, colours, fonts, print and digital files' },
-  { id: 'social-post', name: 'تصميم بوست سوشيال ميديا', nameEn: 'Social Media Post Design', price: 250, oldPrice: 400, category: 'social', categoryEn: 'Social Media', desc: 'بوست سوشيال ميديا مخصص على هوية البراند', descEn: 'Custom social media post on your brand identity' },
-  { id: 'social-carousel', name: 'تصميم كاروسيل سوشيال ميديا', nameEn: 'Social Media Carousel Design', price: 800, oldPrice: 1200, category: 'social', categoryEn: 'Social Media', desc: 'كاروسيل متعدد الشرائح بأسلوب موحد', descEn: 'Multi-slide carousel in a consistent style' },
-  { id: 'social-ad-motion', name: 'تصميم إعلان بموشن بسيط', nameEn: 'Ad Design with Simple Motion', price: 500, oldPrice: 800, category: 'social', categoryEn: 'Social Media', desc: 'إعلان سوشيال ميديا بموشن بسيط يجذب الانتباه', descEn: 'Social ad with simple motion' },
-  { id: 'social-cover', name: 'تصميم غلاف سوشيال ميديا', nameEn: 'Social Media Cover Design', price: 600, category: 'social', categoryEn: 'Social Media', desc: 'غلاف احترافي لصفحات السوشيال ميديا', descEn: 'Professional cover for social pages' },
-  { id: 'business-card', name: 'تصميم بزنس كارد', nameEn: 'Business Card Design', price: 500, category: 'print', categoryEn: 'Print', desc: 'بزنس كارد بهوية البراند وملفات طباعة', descEn: 'Business card with brand identity and print files' },
-  { id: 'flyer', name: 'تصميم فلاير وجهين', nameEn: 'Flyer Design (Front & Back)', price: 1200, category: 'print', categoryEn: 'Print', desc: 'فلاير وجهين جاهز للطباعة', descEn: 'Double-sided flyer, print-ready' },
-  { id: 'banner', name: 'تصميم بانر', nameEn: 'Banner Design', price: 800, category: 'print', categoryEn: 'Print', desc: 'بانر إعلاني بمقاسات الطباعة والنشر', descEn: 'Advertising banner for print and digital' },
-  { id: 'rollup', name: 'تصميم رول أب', nameEn: 'Roll-up Design', price: 1000, category: 'print', categoryEn: 'Print', desc: 'رول أب جاهز للطباعة والعرض', descEn: 'Roll-up, print-ready' },
-  { id: 'catalog', name: 'تصميم كتالوج 10 صفحات', nameEn: 'Catalog Design (10 Pages)', price: 4000, category: 'print', categoryEn: 'Print', desc: 'كتالوج 10 صفحات منظم وجاهز للطباعة', descEn: '10-page catalog, organised and print-ready' },
-  { id: 'menu', name: 'تصميم منيو حتى 3 صفحات', nameEn: 'Menu Design (up to 3 Pages)', price: 2000, category: 'print', categoryEn: 'Print', desc: 'منيو حتى 3 صفحات بهوية المطعم', descEn: 'Menu up to 3 pages with restaurant identity' },
-  { id: 'certificate', name: 'تصميم شهادة فاخرة', nameEn: 'Luxury Certificate Design', price: 700, category: 'print', categoryEn: 'Print', desc: 'شهادة عربية فاخرة بتصميم مميز', descEn: 'Luxury Arabic certificate design' },
-  { id: 'ui-website', name: 'تصميم واجهة موقع (رئيسية + 5 صفحات)', nameEn: 'Website UI Design (Home + 5 Pages)', price: 15000, oldPrice: 25000, category: 'digital', categoryEn: 'Digital', desc: 'تصميم واجهة موقع كاملة وجاهزة للتنفيذ', descEn: 'Complete website UI, ready for development' },
-  { id: 'motion-1min', name: 'موشن جرافيك دقيقة', nameEn: 'Motion Graphics (1 Minute)', price: 10000, oldPrice: 15000, category: 'digital', categoryEn: 'Digital', desc: 'موشن جرافيك دقيقة بأسلوب احترافي', descEn: 'One-minute professional motion graphics' },
+  { id: 'logo-pro', name: 'تصميم لوجو احترافي', nameEn: 'Professional Logo Design', price: 2500, oldPrice: 3500, image: '/assets/project-01.png', category: 'identity', categoryEn: 'Brand Identity', desc: 'لوجو احترافي بمفاهيم متعددة وملفات جاهزة', descEn: 'Professional logo with multiple concepts and ready files' },
+  { id: 'identity-full', name: 'هوية بصرية كاملة', nameEn: 'Full Visual Identity', price: 9900, oldPrice: 15000, image: '/assets/project-02.png', category: 'identity', categoryEn: 'Brand Identity', desc: 'هوية كاملة: لوجو، ألوان، خطوط، وملفات الطباعة والنشر', descEn: 'Complete identity: logo, colours, fonts, print and digital files' },
+  { id: 'social-post', name: 'تصميم بوست سوشيال ميديا', nameEn: 'Social Media Post Design', price: 250, oldPrice: 400, image: '/assets/project-12.png', category: 'social', categoryEn: 'Social Media', desc: 'بوست سوشيال ميديا مخصص على هوية البراند', descEn: 'Custom social media post on your brand identity' },
+  { id: 'social-carousel', name: 'تصميم كاروسيل سوشيال ميديا', nameEn: 'Social Media Carousel Design', price: 800, oldPrice: 1200, image: '/assets/project-10.png', category: 'social', categoryEn: 'Social Media', desc: 'كاروسيل متعدد الشرائح بأسلوب موحد', descEn: 'Multi-slide carousel in a consistent style' },
+  { id: 'social-ad-motion', name: 'تصميم إعلان بموشن بسيط', nameEn: 'Ad Design with Simple Motion', price: 500, oldPrice: 800, image: '/assets/project-11.png', category: 'social', categoryEn: 'Social Media', desc: 'إعلان سوشيال ميديا بموشن بسيط يجذب الانتباه', descEn: 'Social ad with simple motion' },
+  { id: 'social-cover', name: 'تصميم غلاف سوشيال ميديا', nameEn: 'Social Media Cover Design', price: 600, image: '/assets/project-05.png', category: 'social', categoryEn: 'Social Media', desc: 'غلاف احترافي لصفحات السوشيال ميديا', descEn: 'Professional cover for social pages' },
+  { id: 'business-card', name: 'تصميم بزنس كارد', nameEn: 'Business Card Design', price: 500, image: '/assets/project-09.png', category: 'print', categoryEn: 'Print', desc: 'بزنس كارد بهوية البراند وملفات طباعة', descEn: 'Business card with brand identity and print files' },
+  { id: 'flyer', name: 'تصميم فلاير وجهين', nameEn: 'Flyer Design (Front & Back)', price: 1200, image: '/assets/project-04.png', category: 'print', categoryEn: 'Print', desc: 'فلاير وجهين جاهز للطباعة', descEn: 'Double-sided flyer, print-ready' },
+  { id: 'banner', name: 'تصميم بانر', nameEn: 'Banner Design', price: 800, image: '/assets/project-01.png', category: 'print', categoryEn: 'Print', desc: 'بانر إعلاني بمقاسات الطباعة والنشر', descEn: 'Advertising banner for print and digital' },
+  { id: 'rollup', name: 'تصميم رول أب', nameEn: 'Roll-up Design', price: 1000, image: '/assets/project-05.png', category: 'print', categoryEn: 'Print', desc: 'رول أب جاهز للطباعة والعرض', descEn: 'Roll-up, print-ready' },
+  { id: 'catalog', name: 'تصميم كتالوج 10 صفحات', nameEn: 'Catalog Design (10 Pages)', price: 4000, image: '/assets/project-03.png', category: 'print', categoryEn: 'Print', desc: 'كتالوج 10 صفحات منظم وجاهز للطباعة', descEn: '10-page catalog, organised and print-ready' },
+  { id: 'menu', name: 'تصميم منيو حتى 3 صفحات', nameEn: 'Menu Design (up to 3 Pages)', price: 2000, image: '/assets/project-04.png', category: 'print', categoryEn: 'Print', desc: 'منيو حتى 3 صفحات بهوية المطعم', descEn: 'Menu up to 3 pages with restaurant identity' },
+  { id: 'certificate', name: 'تصميم شهادة فاخرة', nameEn: 'Luxury Certificate Design', price: 700, image: '/assets/project-03.png', category: 'print', categoryEn: 'Print', desc: 'شهادة عربية فاخرة بتصميم مميز', descEn: 'Luxury Arabic certificate design' },
+  { id: 'ui-website', name: 'تصميم واجهة موقع (رئيسية + 5 صفحات)', nameEn: 'Website UI Design (Home + 5 Pages)', price: 15000, oldPrice: 25000, image: '/assets/project-06.png', category: 'digital', categoryEn: 'Digital', desc: 'تصميم واجهة موقع كاملة وجاهزة للتنفيذ', descEn: 'Complete website UI, ready for development' },
+  { id: 'motion-1min', name: 'موشن جرافيك دقيقة', nameEn: 'Motion Graphics (1 Minute)', price: 10000, oldPrice: 15000, image: '/assets/project-11.png', category: 'digital', categoryEn: 'Digital', desc: 'موشن جرافيك دقيقة بأسلوب احترافي', descEn: 'One-minute professional motion graphics' },
 ];
 const DEFAULT_PACKAGES = [
-  { id: 'pkg-start', name: 'باقة الانطلاقة', nameEn: 'Launch Package', price: 2500, unit: '10 بوستات', unitEn: '10 posts', features: ['10 تصاميم سوشيال ميديا بالمحتوى', 'تصميم مخصص على هوية البراند', 'مقاسات جاهزة للنشر على كل المنصات', 'تسليم منظم بملفات جاهزة'], featuresEn: ['10 social designs with content', 'Custom design on brand identity', 'Ready sizes for all platforms', 'Organised delivery with ready files'] },
-  { id: 'pkg-identity', name: 'باقة الهوية الاحترافية', nameEn: 'Professional Identity Package', price: 4900, unit: 'لوجو + أساسيات الهوية', unitEn: 'Logo + identity basics', features: ['لوجو احترافي بمفاهيم متعددة', 'بزنس كارد بهوية البراند', 'ألوان وخطوط معتمدة للبراند', 'ملفات جاهزة للطباعة والنشر الرقمي', 'أولوية في التنفيذ والدعم'], featuresEn: ['Professional logo, multiple concepts', 'Business card with brand identity', 'Approved brand colours and fonts', 'Print and digital ready files', 'Priority execution and support'] },
-  { id: 'pkg-month', name: 'باقة الشهر الكاملة', nameEn: 'Full Month Package', price: 3000, unit: '15 بوست', unitEn: '15 posts', features: ['15 تصميم سوشيال ميديا بالمحتوى', 'تنويع بين بوستات وكاروسيل', 'أسلوب بصري موحّد طول الشهر', 'جدولة تسليم على دفعات'], featuresEn: ['15 social designs with content', 'Mix of posts and carousels', 'Consistent visual style all month', 'Staged delivery schedule'] },
+  { id: 'pkg-start', name: 'باقة الانطلاقة', nameEn: 'Launch Package', price: 2500, image: '/assets/project-12.png', unit: '10 بوستات', unitEn: '10 posts', features: ['10 تصاميم سوشيال ميديا بالمحتوى', 'تصميم مخصص على هوية البراند', 'مقاسات جاهزة للنشر على كل المنصات', 'تسليم منظم بملفات جاهزة'], featuresEn: ['10 social designs with content', 'Custom design on brand identity', 'Ready sizes for all platforms', 'Organised delivery with ready files'] },
+  { id: 'pkg-identity', name: 'باقة الهوية الاحترافية', nameEn: 'Professional Identity Package', price: 4900, image: '/assets/project-02.png', unit: 'لوجو + أساسيات الهوية', unitEn: 'Logo + identity basics', features: ['لوجو احترافي بمفاهيم متعددة', 'بزنس كارد بهوية البراند', 'ألوان وخطوط معتمدة للبراند', 'ملفات جاهزة للطباعة والنشر الرقمي', 'أولوية في التنفيذ والدعم'], featuresEn: ['Professional logo, multiple concepts', 'Business card with brand identity', 'Approved brand colours and fonts', 'Print and digital ready files', 'Priority execution and support'] },
+  { id: 'pkg-month', name: 'باقة الشهر الكاملة', nameEn: 'Full Month Package', price: 3000, image: '/assets/project-04.png', unit: '15 بوست', unitEn: '15 posts', features: ['15 تصميم سوشيال ميديا بالمحتوى', 'تنويع بين بوستات وكاروسيل', 'أسلوب بصري موحّد طول الشهر', 'جدولة تسليم على دفعات'], featuresEn: ['15 social designs with content', 'Mix of posts and carousels', 'Consistent visual style all month', 'Staged delivery schedule'] },
 ];
 const DEFAULT_PROJECTS = [
   { title: 'TALKORA | Social Media Campaign', category: 'Social Media', url: 'https://www.behance.net/ahmedelbradee', image: '/assets/project-12.png', featured: false, app: 4, views: 23 },
@@ -304,6 +304,7 @@ app.post('/api/admin/services', requireAdmin, (req, res) => {
         categoryEn: String(x.categoryEn || ''),
         desc: String(x.desc || ''),
         descEn: String(x.descEn || ''),
+        image: String(x.image || ''),
       };
       if (m.oldPrice === undefined) delete m.oldPrice;
       return m;
@@ -322,6 +323,7 @@ app.post('/api/admin/services', requireAdmin, (req, res) => {
         unitEn: String(x.unitEn || ''),
         features: Array.isArray(x.features) ? x.features.map(String) : [],
         featuresEn: Array.isArray(x.featuresEn) ? x.featuresEn.map(String) : [],
+        image: String(x.image || ''),
       };
       if (m.oldPrice === undefined) delete m.oldPrice;
       return m;
