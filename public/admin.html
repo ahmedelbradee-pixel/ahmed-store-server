@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة تحكم المتجر — أحمد البرادعي</title>
+<style>
+:root{--gold:#c9a24b;--gold2:#e8c97a;--bg:#0d0d0d;--card:#171717;--text:#f5f0e6;--muted:#b8b0a0;--border:#2c2c2c}
+*{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text)}
+.wrap{max-width:960px;margin:0 auto;padding:20px 16px}
+a{color:var(--gold2)} button{background:var(--gold);color:#111;border:0;padding:10px 18px;border-radius:8px;font-weight:700;cursor:pointer}
+button.ghost{background:transparent;color:var(--gold2);border:1px solid var(--gold)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:14px 0}
+label{display:block;margin:10px 0 4px;font-weight:600} input,select,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid var(--border);background:#111;color:var(--text)}
+.error{background:#3a1414;border:1px solid #a33;border-radius:10px;padding:12px;margin:10px 0}
+.ok{background:#12351a;border:1px solid #2e7d32;border-radius:10px;padding:12px;margin:10px 0}
+.muted{color:var(--muted)} .tabs{display:flex;gap:8px;flex-wrap:wrap} .tabs button.active{background:var(--gold2)}
+table{width:100%;border-collapse:collapse} th,td{border-bottom:1px solid var(--border);padding:8px;text-align:right;vertical-align:top}
+.row{display:grid;grid-template-columns:1fr 120px 90px;gap:8px;align-items:center;margin:6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p><a href="/">← الرجوع للمتجر</a></p>
+<h1>⚙ لوحة تحكم المتجر</h1>
+<p class="muted">لوحة تحكم أحمد البرادعي — الطلبات والأسعار والإعدادات. الدخول بكلمة السر فقط.</p>
+
+<div id="loginCard" class="card">
+  <h2>تسجيل الدخول</h2>
+  <label>كلمة السر</label>
+  <div style="display:flex;gap:8px"><input id="pw" type="password" autocomplete="current-password" dir="ltr" style="flex:1">
+  <button type="button" class="ghost" id="togglePw">إظهار</button></div>
+  <p class="muted">💡 اكتب كلمة السر بالكيبورد الإنجليزي، وتأكد إن Caps Lock مقفول. الأرقام العربية بتتقبل برضه.</p>
+  <div id="loginError" class="error" style="display:none"></div>
+  <p><button type="button" id="loginBtn">دخول لوحة التحكم</button></p>
+  <p class="muted">لو نسيت كلمة السر، غيّرها من متغير البيئة ADMIN_PASSWORD_HASH في الاستضافة، أو من نسخة السيرفر الأصلية.</p>
+</div>
+
+<div id="panel" style="display:none">
+  <div class="tabs">
+    <button type="button" class="active" data-tab="orders">الطلبات</button>
+    <button type="button" data-tab="services">الخدمات والأسعار</button>
+    <button type="button" data-tab="packages">الباقات</button>
+    <button type="button" data-tab="settings">الإعدادات</button>
+    <button type="button" data-tab="password">تغيير كلمة السر</button>
+    <button type="button" class="ghost" id="logoutBtn">تسجيل الخروج</button>
+  </div>
+  <div id="msg"></div>
+
+  <div id="tab-orders" class="card"><h2>الطلبات</h2><div id="ordersList"><p class="muted">جارِ التحميل...</p></div></div>
+
+  <div id="tab-services" class="card" style="display:none"><h2>الخدمات والأسعار</h2><p class="muted">عدّل الاسم أو السعر ودوس حفظ — التعديل بيظهر فوراً في المتجر الرئيسي لأنه بيقرأ من نفس السيرفر.</p><div id="servicesList"></div><p><button type="button" id="saveServices">حفظ الخدمات</button></p></div>
+
+  <div id="tab-packages" class="card" style="display:none"><h2>الباقات</h2><div id="packagesList"></div><p><button type="button" id="savePackages">حفظ الباقات</button></p></div>
+
+  <div id="tab-settings" class="card" style="display:none"><h2>الإعدادات</h2>
+    <label>رقم الواتساب</label><input id="setWhatsapp" dir="ltr">
+    <label>نسبة العربون %</label><input id="setDeposit" type="number" min="0" max="100">
+    <label>عدد جولات التعديلات المجانية</label><input id="setFree" type="number" min="0">
+    <label>نسبة الجولة الإضافية %</label><input id="setExtra" type="number" min="0">
+    <label>رابط Behance</label><input id="setBehance" dir="ltr">
+    <p><button type="button" id="saveSettings">حفظ الإعدادات</button></p>
+  </div>
+
+  <div id="tab-password" class="card" style="display:none"><h2>تغيير كلمة السر</h2>
+    <label>كلمة السر الحالية</label><input id="oldPw" type="password" dir="ltr">
+    <label>كلمة السر الجديدة</label><input id="newPw" type="password" dir="ltr">
+    <p><button type="button" id="changePwBtn">تغيير كلمة السر</button></p>
+  </div>
+</div>
+</div>
+<script>
+let token=localStorage.getItem('adminToken')||'';
+let store=null;
+function showMsg(html,ok){const m=document.getElementById('msg'); m.innerHTML='<div class="'+(ok?'ok':'error')+'">'+html+'</div>';}
+function authHeaders(){return {'Content-Type':'application/json','x-admin-token':token};}
+async function api(path,opts={}){const r=await fetch(path,{...opts,headers:{...(opts.headers||{}),...(token?{'x-admin-token':token}:{}), 'Content-Type':'application/json'}}); const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||('خطأ '+r.status)); return j;}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.getElementById('togglePw').onclick=()=>{const i=document.getElementById('pw'); i.type=i.type==='password'?'text':'password'; document.getElementById('togglePw').textContent=i.type==='password'?'إظهار':'إخفاء';};
+async function doLogin(){
+  const pw=document.getElementById('pw').value;
+  const err=document.getElementById('loginError'); err.style.display='none';
+  try{
+    const r=await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw})});
+    const j=await r.json();
+    if(!j.ok){err.innerHTML='كلمة السر غير صحيحة — تأكد إن الكيبورد إنجليزي وCaps Lock مقفول.<br>الكلمة اللي كتبتها: <b dir="ltr">'+esc(pw)+'</b>'; err.style.display='block'; return;}
+    token=j.token; localStorage.setItem('adminToken',token); openPanel();
+  }catch(e){err.textContent='تعذر الاتصال بالسيرفر — حاول تاني'; err.style.display='block';}
+}
+document.getElementById('loginBtn').onclick=doLogin;
+document.getElementById('pw').addEventListener('keydown',e=>{if(e.key==='Enter') doLogin();});
+document.getElementById('logoutBtn').onclick=async()=>{try{await fetch('/api/admin/logout',{headers:{'x-admin-token':token}})}catch(e){} token=''; localStorage.removeItem('adminToken'); document.getElementById('panel').style.display='none'; document.getElementById('loginCard').style.display='block';};
+document.querySelectorAll('.tabs button[data-tab]').forEach(b=>{b.onclick=()=>{
+  document.querySelectorAll('.tabs button[data-tab]').forEach(x=>x.classList.remove('active')); b.classList.add('active');
+  ['orders','services','packages','settings','password'].forEach(t=>document.getElementById('tab-'+t).style.display=t===b.dataset.tab?'block':'none');
+  if(b.dataset.tab==='orders') loadOrders();
+};});
+async function openPanel(){
+  document.getElementById('loginCard').style.display='none'; document.getElementById('panel').style.display='block';
+  try{store=await (await fetch('/api/store',{cache:'no-store'})).json();}catch(e){}
+  if(store){renderServicesEditor(); renderPackagesEditor();
+    document.getElementById('setWhatsapp').value=store.whatsapp||'';
+    document.getElementById('setDeposit').value=store.depositPercent; document.getElementById('setFree').value=store.freeRounds;
+    document.getElementById('setExtra').value=store.extraPercent; document.getElementById('setBehance').value=store.behance||'';}
+  loadOrders();
+}
+async function loadOrders(){
+  try{const j=await api('/api/orders'); const list=document.getElementById('ordersList');
+    if(!j.orders.length){list.innerHTML='<p class="muted">مفيش طلبات لسه.</p>'; return;}
+    list.innerHTML='<table><tr><th>#</th><th>العميل</th><th>الهاتف</th><th>الخدمات</th><th>الإجمالي</th><th>التسليم</th><th>الحالة</th><th>التعديلات</th><th></th></tr>'+
+    j.orders.map(o=>'<tr><td>#'+o.orderNumber+'</td><td>'+esc(o.clientName)+'</td><td dir="ltr">'+esc(o.phone)+'</td><td>'+o.items.map(i=>esc(i.name)+' × '+i.qty).join('<br>')+'</td><td>'+o.total.toLocaleString()+' جنيه</td><td>'+esc(o.deliveryDate||'—')+'</td><td>'+esc(o.status)+'</td><td>'+o.revisions+'</td><td><a target="_blank" rel="noopener" href="https://wa.me/'+encodeURIComponent(String(o.phone).replace(/^0/,'20'))+'?text='+encodeURIComponent('أهلاً '+o.clientName+'، بخصوص طلبك #'+o.orderNumber)+'">رد واتساب</a></td></tr>').join('')+'</table>';
+  }catch(e){document.getElementById('ordersList').innerHTML='<div class="error">'+esc(e.message)+'</div>'; if(e.message.includes('غير مصرّح')){token=''; localStorage.removeItem('adminToken'); document.getElementById('panel').style.display='none'; document.getElementById('loginCard').style.display='block';}}
+}
+function renderServicesEditor(){
+  const box=document.getElementById('servicesList'); box.innerHTML='';
+  store.services.forEach((s,i)=>{const d=document.createElement('div'); d.className='row';
+    d.innerHTML='<input data-k="name" data-i="'+i+'" value="'+esc(s.name)+'"><input data-k="price" data-i="'+i+'" type="number" value="'+s.price+'"><span class="muted">'+esc(s.category)+'</span>'; box.appendChild(d);});
+}
+function renderPackagesEditor(){
+  const box=document.getElementById('packagesList'); box.innerHTML='';
+  store.packages.forEach((p,i)=>{const d=document.createElement('div'); d.className='row';
+    d.innerHTML='<input data-k="name" data-i="'+i+'" value="'+esc(p.name)+'"><input data-k="price" data-i="'+i+'" type="number" value="'+p.price+'"><span class="muted">'+esc(p.unit||'')+'</span>'; box.appendChild(d);});
+}
+function collectList(box, orig){
+  return orig.map((x,i)=>{
+    const nameEl=box.querySelector('[data-k="name"][data-i="'+i+'"]');
+    const priceEl=box.querySelector('[data-k="price"][data-i="'+i+'"]');
+    return {...x, name:nameEl?nameEl.value:x.name, price:priceEl?Number(priceEl.value)||0:x.price};
+  });
+}
+document.getElementById('saveServices').onclick=async()=>{
+  try{const services=collectList(document.getElementById('servicesList'), store.services);
+    await api('/api/admin/services',{method:'POST',body:JSON.stringify({services})}); showMsg('✅ اتحفظت الأسعار — المتجر الرئيسي اتحدث فوراً.',true); store.services=services;
+  }catch(e){showMsg(esc(e.message));}
+};
+document.getElementById('savePackages').onclick=async()=>{
+  try{const packages=collectList(document.getElementById('packagesList'), store.packages);
+    await api('/api/admin/services',{method:'POST',body:JSON.stringify({packages})}); showMsg('✅ اتحفظت الباقات — المتجر الرئيسي اتحدث فوراً.',true); store.packages=packages;
+  }catch(e){showMsg(esc(e.message));}
+};
+document.getElementById('saveSettings').onclick=async()=>{
+  try{await api('/api/admin/settings',{method:'POST',body:JSON.stringify({
+    whatsapp:document.getElementById('setWhatsapp').value,
+    depositPercent:Number(document.getElementById('setDeposit').value),
+    freeRounds:Number(document.getElementById('setFree').value),
+    extraPercent:Number(document.getElementById('setExtra').value),
+    behance:document.getElementById('setBehance').value})});
+    showMsg('✅ اتحفظت الإعدادات.',true);
+  }catch(e){showMsg(esc(e.message));}
+};
+document.getElementById('changePwBtn').onclick=async()=>{
+  try{await api('/api/admin/change-password',{method:'POST',body:JSON.stringify({oldPassword:document.getElementById('oldPw').value,newPassword:document.getElementById('newPw').value})});
+    showMsg('✅ اتغيرت كلمة السر.',true); document.getElementById('oldPw').value=''; document.getElementById('newPw').value='';
+  }catch(e){showMsg(esc(e.message));}
+};
+// If a token is already saved, try opening the panel directly.
+if(token){openPanel();}
+</script>
+</body>
+</html>

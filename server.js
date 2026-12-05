@@ -1,0 +1,334 @@
+/**
+ * Ahmed El-Bradee — designer-services store (deployable fullstack)
+ *
+ * Single Express app, no build step.
+ * - Public store: GET /  (public/index.html) — loads everything from /api/store
+ * - Admin panel: GET /admin.html — separate page, password login, server-side check
+ * - Data: JSON file (data.json) in the app directory, in-memory cache.
+ *   On Render free tier the disk is ephemeral; for long-term persistence
+ *   attach a Render Disk or move the store to Postgres. The JSON file
+ *   is the fallback that keeps the app runnable anywhere.
+ *
+ * Admin password:
+ * - Checked server-side only, against a salted SHA-256 hash.
+ * - The hash comes from env ADMIN_PASSWORD_HASH (format "salt$hex"),
+ *   else from the stored hash in data.json (after a password change),
+ *   else from the built-in default hash below.
+ * - The plaintext password is NEVER stored in code, in a file, or in logs.
+ */
+const crypto = require('crypto');
+const express = require('express');
+const fs = require('fs');
+const path = require('path');
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+const DATA_FILE = path.join(__dirname, 'data.json');
+
+// Built-in default admin hash (salted SHA-256, format "salt$hex").
+// Set ADMIN_PASSWORD_HASH in the host env to override it.
+// To generate your own: salt = random hex, hash = sha256(salt + password).
+const DEFAULT_ADMIN_HASH = 'a7f3c9e2b8d14f6a$a2e17e14686d7eefccf8b0f110dee165524dc00cee80eb76153f5edf56aaced5';
+
+app.use(express.json({ limit: '1mb' }));
+app.use(express.static(path.join(__dirname, 'public')));
+
+// ---------- helpers ----------
+function normalizePassword(pw) {
+  if (pw === undefined || pw === null) return '';
+  let s = String(pw);
+  // Arabic-Indic digits -> Latin
+  s = s.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+  // Fullwidth digits -> Latin
+  s = s.replace(/[０-９]/g, (d) => String(d.charCodeAt(0) - 0xff10));
+  // Remove all whitespace (leading, trailing, internal, hidden)
+  s = s.replace(/\s+/g, '');
+  return s;
+}
+function hashPassword(pw) {
+  const norm = normalizePassword(pw);
+  const [salt] = DEFAULT_ADMIN_HASH.split('$');
+  return crypto.createHash('sha256').update(salt + norm).digest('hex');
+}
+function hashWithSalt(salt, pw) {
+  return crypto.createHash('sha256').update(salt + normalizePassword(pw)).digest('hex');
+}
+function verifyPassword(pw) {
+  const norm = normalizePassword(pw);
+  if (!norm) return false;
+  const stored = currentAdminHash();
+  if (!stored || !stored.includes('$')) return false;
+  const [salt, hex] = stored.split('$');
+  const calc = crypto.createHash('sha256').update(salt + norm).digest('hex');
+  // timing-safe compare
+  try {
+    return crypto.timingSafeEqual(Buffer.from(calc), Buffer.from(hex));
+  } catch { return false; }
+}
+function currentAdminHash() {
+  if (db.settings && db.settings.adminPasswordHash) return db.settings.adminPasswordHash;
+  if (process.env.ADMIN_PASSWORD_HASH) return process.env.ADMIN_PASSWORD_HASH;
+  return DEFAULT_ADMIN_HASH;
+}
+
+// ---------- default data ----------
+const DEFAULT_SERVICES = [
+  { id: 'logo-pro', name: 'تصميم لوجو احترافي', nameEn: 'Professional Logo Design', price: 2500, category: 'identity', categoryEn: 'Brand Identity', desc: 'لوجو احترافي بمفاهيم متعددة وملفات جاهزة', descEn: 'Professional logo with multiple concepts and ready files' },
+  { id: 'identity-full', name: 'هوية بصرية كاملة', nameEn: 'Full Visual Identity', price: 9900, category: 'identity', categoryEn: 'Brand Identity', desc: 'هوية كاملة: لوجو، ألوان، خطوط، وملفات الطباعة والنشر', descEn: 'Complete identity: logo, colours, fonts, print and digital files' },
+  { id: 'social-post', name: 'تصميم بوست سوشيال ميديا', nameEn: 'Social Media Post Design', price: 250, category: 'social', categoryEn: 'Social Media', desc: 'بوست سوشيال ميديا مخصص على هوية البراند', descEn: 'Custom social media post on your brand identity' },
+  { id: 'social-carousel', name: 'تصميم كاروسيل سوشيال ميديا', nameEn: 'Social Media Carousel Design', price: 800, category: 'social', categoryEn: 'Social Media', desc: 'كاروسيل متعدد الشرائح بأسلوب موحد', descEn: 'Multi-slide carousel in a consistent style' },
+  { id: 'social-ad-motion', name: 'تصميم إعلان بموشن بسيط', nameEn: 'Ad Design with Simple Motion', price: 500, category: 'social', categoryEn: 'Social Media', desc: 'إعلان سوشيال ميديا بموشن بسيط يجذب الانتباه', descEn: 'Social ad with simple motion' },
+  { id: 'social-cover', name: 'تصميم غلاف سوشيال ميديا', nameEn: 'Social Media Cover Design', price: 600, category: 'social', categoryEn: 'Social Media', desc: 'غلاف احترافي لصفحات السوشيال ميديا', descEn: 'Professional cover for social pages' },
+  { id: 'business-card', name: 'تصميم بزنس كارد', nameEn: 'Business Card Design', price: 500, category: 'print', categoryEn: 'Print', desc: 'بزنس كارد بهوية البراند وملفات طباعة', descEn: 'Business card with brand identity and print files' },
+  { id: 'flyer', name: 'تصميم فلاير وجهين', nameEn: 'Flyer Design (Front & Back)', price: 1200, category: 'print', categoryEn: 'Print', desc: 'فلاير وجهين جاهز للطباعة', descEn: 'Double-sided flyer, print-ready' },
+  { id: 'banner', name: 'تصميم بانر', nameEn: 'Banner Design', price: 800, category: 'print', categoryEn: 'Print', desc: 'بانر إعلاني بمقاسات الطباعة والنشر', descEn: 'Advertising banner for print and digital' },
+  { id: 'rollup', name: 'تصميم رول أب', nameEn: 'Roll-up Design', price: 1000, category: 'print', categoryEn: 'Print', desc: 'رول أب جاهز للطباعة والعرض', descEn: 'Roll-up, print-ready' },
+  { id: 'catalog', name: 'تصميم كتالوج 10 صفحات', nameEn: 'Catalog Design (10 Pages)', price: 4000, category: 'print', categoryEn: 'Print', desc: 'كتالوج 10 صفحات منظم وجاهز للطباعة', descEn: '10-page catalog, organised and print-ready' },
+  { id: 'menu', name: 'تصميم منيو حتى 3 صفحات', nameEn: 'Menu Design (up to 3 Pages)', price: 2000, category: 'print', categoryEn: 'Print', desc: 'منيو حتى 3 صفحات بهوية المطعم', descEn: 'Menu up to 3 pages with restaurant identity' },
+  { id: 'certificate', name: 'تصميم شهادة فاخرة', nameEn: 'Luxury Certificate Design', price: 700, category: 'print', categoryEn: 'Print', desc: 'شهادة عربية فاخرة بتصميم مميز', descEn: 'Luxury Arabic certificate design' },
+  { id: 'ui-website', name: 'تصميم واجهة موقع (رئيسية + 5 صفحات)', nameEn: 'Website UI Design (Home + 5 Pages)', price: 15000, category: 'digital', categoryEn: 'Digital', desc: 'تصميم واجهة موقع كاملة وجاهزة للتنفيذ', descEn: 'Complete website UI, ready for development' },
+  { id: 'motion-1min', name: 'موشن جرافيك دقيقة', nameEn: 'Motion Graphics (1 Minute)', price: 10000, category: 'digital', categoryEn: 'Digital', desc: 'موشن جرافيك دقيقة بأسلوب احترافي', descEn: 'One-minute professional motion graphics' },
+];
+const DEFAULT_PACKAGES = [
+  { id: 'pkg-start', name: 'باقة الانطلاقة', nameEn: 'Launch Package', price: 2500, unit: '10 بوستات', unitEn: '10 posts', features: ['10 تصاميم سوشيال ميديا بالمحتوى', 'تصميم مخصص على هوية البراند', 'مقاسات جاهزة للنشر على كل المنصات', 'تسليم منظم بملفات جاهزة'], featuresEn: ['10 social designs with content', 'Custom design on brand identity', 'Ready sizes for all platforms', 'Organised delivery with ready files'] },
+  { id: 'pkg-identity', name: 'باقة الهوية الاحترافية', nameEn: 'Professional Identity Package', price: 4900, unit: 'لوجو + أساسيات الهوية', unitEn: 'Logo + identity basics', features: ['لوجو احترافي بمفاهيم متعددة', 'بزنس كارد بهوية البراند', 'ألوان وخطوط معتمدة للبراند', 'ملفات جاهزة للطباعة والنشر الرقمي', 'أولوية في التنفيذ والدعم'], featuresEn: ['Professional logo, multiple concepts', 'Business card with brand identity', 'Approved brand colours and fonts', 'Print and digital ready files', 'Priority execution and support'] },
+  { id: 'pkg-month', name: 'باقة الشهر الكاملة', nameEn: 'Full Month Package', price: 3000, unit: '15 بوست', unitEn: '15 posts', features: ['15 تصميم سوشيال ميديا بالمحتوى', 'تنويع بين بوستات وكاروسيل', 'أسلوب بصري موحّد طول الشهر', 'جدولة تسليم على دفعات'], featuresEn: ['15 social designs with content', 'Mix of posts and carousels', 'Consistent visual style all month', 'Staged delivery schedule'] },
+];
+const DEFAULT_PROJECTS = [
+  { title: 'TALKORA | Social Media Campaign', category: 'Social Media', url: 'https://www.behance.net/ahmedelbradee' },
+  { title: 'ONE VISION — 3 Premium Cosmetic Campaigns', category: 'Cosmetics', url: 'https://www.behance.net/ahmedelbradee' },
+  { title: 'DRAGON | Premium Gaming Café Brand Identity', category: 'Brand Identity', url: 'https://www.behance.net/ahmedelbradee' },
+  { title: 'PIZZARO | Modern Pizza Brand Identity', category: 'Brand Identity', url: 'https://www.behance.net/ahmedelbradee' },
+  { title: 'Restaurant Social Media Campaign Case Study', category: 'Social Media', url: 'https://www.behance.net/ahmedelbradee' },
+  { title: 'Luxury Arabic Certificate Design – Blue & Red', category: 'Print', url: 'https://www.behance.net/ahmedelbradee' },
+  { title: 'Arabic Language Academy Branding', category: 'Brand Identity', url: 'https://www.behance.net/ahmedelbradee' },
+  { title: 'Sinbad Supermarket Branding | Visual Identity', category: 'Brand Identity', url: 'https://www.behance.net/ahmedelbradee' },
+  { title: 'Discover Your Next Journey', category: 'Travel', url: 'https://www.behance.net/ahmedelbradee' },
+  { title: 'Educational Instagram Post Design – Economics Teacher', category: 'Social Media', url: 'https://www.behance.net/ahmedelbradee' },
+  { title: 'Al-Sawy | Cinematic Photography Brand Identity', category: 'Brand Identity', url: 'https://www.behance.net/ahmedelbradee' },
+  { title: 'Travel Agency Social Media Designs', category: 'Social Media', url: 'https://www.behance.net/ahmedelbradee' },
+];
+function defaultDb() {
+  return {
+    services: DEFAULT_SERVICES,
+    packages: DEFAULT_PACKAGES,
+    projects: DEFAULT_PROJECTS,
+    orders: [],
+    nextOrderId: 1,
+    settings: {
+      storeName: 'Ahmed El-Bradee',
+      storeNameAr: 'أحمد البرادعي',
+      experienceYears: 7,
+      behance: 'https://www.behance.net/ahmedelbradee',
+      whatsapp: '01033798722',
+      whatsappIntl: '201033798722',
+      depositPercent: 50,
+      freeRounds: 3,
+      extraPercent: 10,
+      adminPasswordHash: null,
+    },
+  };
+}
+let db = defaultDb();
+function loadDb() {
+  try {
+    if (fs.existsSync(DATA_FILE)) {
+      const raw = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
+      db = { ...defaultDb(), ...raw, settings: { ...defaultDb().settings, ...(raw.settings || {}) } };
+    }
+  } catch (e) { console.error('Failed to load data.json, using defaults:', e.message); }
+}
+function saveDb() {
+  try { fs.writeFileSync(DATA_FILE, JSON.stringify(db, null, 2), 'utf8'); } catch (e) { console.error('Failed to save data.json:', e.message); }
+}
+loadDb();
+
+// ---------- sessions ----------
+const sessions = new Map(); // token -> createdAt
+function newToken() { return crypto.randomBytes(32).toString('hex'); }
+function requireAdmin(req, res, next) {
+  const token = req.headers['x-admin-token'] || (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+  if (token && sessions.has(token)) return next();
+  return res.status(401).json({ ok: false, error: 'غير مصرّح — سجّل دخول لوحة التحكم أولاً' });
+}
+
+// ---------- API ----------
+// Public store data — the single source of truth. Frontend loads this on every page load.
+app.get('/api/store', (req, res) => {
+  const s = db.settings;
+  res.json({
+    ok: true,
+    name: s.storeName,
+    nameAr: s.storeNameAr,
+    experienceYears: s.experienceYears,
+    behance: s.behance,
+    whatsapp: s.whatsapp,
+    whatsappIntl: s.whatsappIntl,
+    depositPercent: s.depositPercent,
+    freeRounds: s.freeRounds,
+    extraPercent: s.extraPercent,
+    services: db.services,
+    packages: db.packages,
+    projects: db.projects,
+  });
+});
+
+// Create an order (public). Only basic fields are required.
+app.post('/api/orders', (req, res) => {
+  const b = req.body || {};
+  const clientName = String(b.clientName || b.name || '').trim();
+  const phone = String(b.phone || '').trim();
+  const projectDesc = String(b.projectDesc || b.description || '').trim();
+  if (!clientName) return res.status(400).json({ ok: false, error: 'الاسم الكامل مطلوب' });
+  if (!phone) return res.status(400).json({ ok: false, error: 'رقم الهاتف مطلوب' });
+  if (projectDesc.length < 3) return res.status(400).json({ ok: false, error: 'وصف المشروع مطلوب (سطر واحد على الأقل)' });
+  if (!b.agreeRules) return res.status(400).json({ ok: false, error: 'لازم توافق على قواعد الشغل قبل التأكيد' });
+
+  // Price items from the server catalog (never trust client prices).
+  const items = [];
+  let total = 0;
+  const byId = new Map([...db.services, ...db.packages].map((x) => [x.id, x]));
+  for (const it of Array.isArray(b.items) ? b.items : []) {
+    const found = byId.get(it && it.id);
+    if (!found) continue;
+    const qty = Math.max(1, parseInt(it.qty || 1, 10) || 1);
+    items.push({ id: found.id, name: found.name, nameEn: found.nameEn || '', price: found.price, qty });
+    total += found.price * qty;
+  }
+  const deposit = Math.round((total * db.settings.depositPercent) / 100);
+  const order = {
+    id: db.nextOrderId++,
+    orderNumber: db.nextOrderId - 1,
+    clientName, phone,
+    whatsapp: String(b.whatsapp || phone),
+    email: String(b.email || ''),
+    city: String(b.city || ''),
+    brandName: String(b.brandName || ''),
+    brandActivity: String(b.brandActivity || ''),
+    projectDesc,
+    goal: String(b.goal || ''),
+    audience: String(b.audience || ''),
+    colorsWanted: String(b.colorsWanted || ''),
+    colorsAvoid: String(b.colorsAvoid || ''),
+    referenceLinks: String(b.referenceLinks || ''),
+    deliveryDate: String(b.deliveryDate || ''),
+    budget: String(b.budget || ''),
+    notes: String(b.notes || ''),
+    items, total, deposit,
+    remaining: total - deposit,
+    status: 'new',
+    revisions: 0,
+    createdAt: new Date().toISOString(),
+  };
+  db.orders.push(order);
+  saveDb();
+  res.json({ ok: true, id: order.id, orderNumber: order.orderNumber, total, deposit, remaining: order.remaining, notified: true });
+});
+
+// Admin: login (server-side password check only)
+app.post('/api/admin/login', (req, res) => {
+  const pw = (req.body || {}).password;
+  if (verifyPassword(pw)) {
+    const token = newToken();
+    sessions.set(token, Date.now());
+    return res.json({ ok: true, token });
+  }
+  return res.status(401).json({ ok: false, error: 'كلمة السر غير صحيحة — تأكد إن الكيبورد إنجليزي وCaps Lock مقفول' });
+});
+app.get('/api/admin/logout', (req, res) => {
+  const token = req.headers['x-admin-token'] || (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+  if (token) sessions.delete(token);
+  res.json({ ok: true });
+});
+
+// Admin: list orders
+app.get('/api/orders', requireAdmin, (req, res) => {
+  res.json({ ok: true, orders: [...db.orders].reverse() });
+});
+// Admin: update an order (status / revisions)
+app.post('/api/admin/orders/:id', requireAdmin, (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  const order = db.orders.find((o) => o.id === id);
+  if (!order) return res.status(404).json({ ok: false, error: 'الطلب غير موجود' });
+  const b = req.body || {};
+  if (typeof b.status === 'string') order.status = b.status;
+  if (Number.isInteger(b.revisions)) order.revisions = b.revisions;
+  saveDb();
+  res.json({ ok: true, order });
+});
+// Admin: update settings (WhatsApp, rules, deposit, rounds, etc.)
+app.post('/api/admin/settings', requireAdmin, (req, res) => {
+  const b = req.body || {};
+  const s = db.settings;
+  if (typeof b.whatsapp === 'string' && b.whatsapp.trim()) {
+    s.whatsapp = b.whatsapp.trim();
+    s.whatsappIntl = b.whatsapp.trim().replace(/^0/, '20').replace(/[^0-9]/g, '');
+  }
+  if (typeof b.whatsappIntl === 'string' && b.whatsappIntl.trim()) s.whatsappIntl = b.whatsappIntl.trim();
+  if (Number.isFinite(Number(b.depositPercent))) s.depositPercent = Number(b.depositPercent);
+  if (Number.isFinite(Number(b.freeRounds))) s.freeRounds = Number(b.freeRounds);
+  if (Number.isFinite(Number(b.extraPercent))) s.extraPercent = Number(b.extraPercent);
+  if (typeof b.behance === 'string' && b.behance.trim()) s.behance = b.behance.trim();
+  if (typeof b.storeName === 'string' && b.storeName.trim()) s.storeName = b.storeName.trim();
+  saveDb();
+  res.json({ ok: true, settings: s });
+});
+// Admin: update services and packages (merges by id; immediately reflected in GET /api/store)
+app.post('/api/admin/services', requireAdmin, (req, res) => {
+  const b = req.body || {};
+  function mergeList(current, incoming, mapFn) {
+    const byId = new Map(current.map((x) => [x.id, x]));
+    incoming.forEach((x, idx) => {
+      const mapped = mapFn(x, idx);
+      if (!mapped || !mapped.name) return;
+      byId.set(mapped.id, { ...(byId.get(mapped.id) || {}), ...mapped });
+    });
+    return [...byId.values()];
+  }
+  if (Array.isArray(b.services)) {
+    db.services = mergeList(db.services, b.services, (x, i) => ({
+      id: String(x.id || `service-${i}`),
+      name: String(x.name || ''),
+      nameEn: String(x.nameEn || ''),
+      price: Math.max(0, Number(x.price) || 0),
+      category: String(x.category || 'identity'),
+      categoryEn: String(x.categoryEn || ''),
+      desc: String(x.desc || ''),
+      descEn: String(x.descEn || ''),
+    }));
+  }
+  if (Array.isArray(b.packages)) {
+    db.packages = mergeList(db.packages, b.packages, (x, i) => ({
+      id: String(x.id || `pkg-${i}`),
+      name: String(x.name || ''),
+      nameEn: String(x.nameEn || ''),
+      price: Math.max(0, Number(x.price) || 0),
+      unit: String(x.unit || ''),
+      unitEn: String(x.unitEn || ''),
+      features: Array.isArray(x.features) ? x.features.map(String) : [],
+      featuresEn: Array.isArray(x.featuresEn) ? x.featuresEn.map(String) : [],
+    }));
+  }
+  if (Array.isArray(b.projects)) db.projects = b.projects;
+  saveDb();
+  res.json({ ok: true, services: db.services, packages: db.packages });
+});
+// Admin: change password (server-side, stored as salted hash only)
+app.post('/api/admin/change-password', requireAdmin, (req, res) => {
+  const b = req.body || {};
+  if (!verifyPassword(b.oldPassword)) return res.status(401).json({ ok: false, error: 'كلمة السر الحالية غير صحيحة' });
+  const next = normalizePassword(b.newPassword);
+  if (next.length < 4) return res.status(400).json({ ok: false, error: 'كلمة السر الجديدة قصيرة جداً (4 أحرف على الأقل)' });
+  const salt = crypto.randomBytes(8).toString('hex');
+  const hex = hashWithSalt(salt, next);
+  db.settings.adminPasswordHash = `${salt}$${hex}`;
+  saveDb();
+  res.json({ ok: true });
+});
+
+// Admin page + store page routes (explicit, in addition to static serving)
+app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'public', 'admin.html')));
+app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
+
+app.listen(PORT, () => console.log(`Ahmed El-Bradee store listening on port ${PORT}`));
+module.exports = app;

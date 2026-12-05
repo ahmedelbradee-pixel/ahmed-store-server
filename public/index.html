@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>أحمد البرادعي — متجر خدمات التصميم | Ahmed El-Bradee</title>
+<style>
+:root{--gold:#c9a24b;--gold2:#e8c97a;--bg:#0d0d0d;--card:#171717;--text:#f5f0e6;--muted:#b8b0a0;--border:#2c2c2c}
+*{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text)}
+a{color:var(--gold2)} header{position:sticky;top:0;background:#111;border-bottom:1px solid var(--border);z-index:10}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+.nav{display:flex;align-items:center;gap:16px;padding:12px 16px;flex-wrap:wrap}
+.brand{font-weight:800} .brand small{display:block;color:var(--gold);font-size:12px;letter-spacing:1px}
+.nav a.navlink{color:var(--text);text-decoration:none} .spacer{flex:1}
+button,.btn{background:var(--gold);color:#111;border:0;padding:10px 18px;border-radius:8px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+button.ghost,.btn.ghost{background:transparent;color:var(--gold2);border:1px solid var(--gold)}
+.hero{padding:48px 16px;text-align:center;background:radial-gradient(ellipse at center,#241c0a 0%,#0d0d0d 65%)}
+.hero h1{font-size:42px;line-height:1.25;margin:8px 0} .gold-text{color:var(--gold2)}
+.badge{display:inline-block;border:1px solid var(--gold);color:var(--gold2);padding:6px 14px;border-radius:999px;font-size:14px}
+.tagline{letter-spacing:3px;color:var(--gold);font-size:13px}
+.muted{color:var(--muted)} section{padding:28px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px}
+.card h3{margin:0 0 6px} .price{color:var(--gold2);font-weight:800;font-size:20px}
+.filters button{margin:4px} .filters button.active{background:var(--gold2)}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.step{flex:1;min-width:180px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px}
+.step.active{border-color:var(--gold)} .step.done{border-color:var(--gold2)}
+label{display:block;margin:10px 0 4px;font-weight:600} input,select,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid var(--border);background:#111;color:var(--text)}
+.required{color:#ff8a8a} .rules{background:#1d1808;border:1px solid var(--gold);border-radius:10px;padding:14px;margin:14px 0}
+.summary{background:var(--card);border:1px solid var(--gold);border-radius:12px;padding:16px;position:sticky;top:80px}
+.cartbar{position:fixed;bottom:16px;inset-inline:16px;background:var(--gold);color:#111;border-radius:12px;padding:12px 16px;display:none;justify-content:space-between;align-items:center;z-index:20;font-weight:700}
+.success{background:#12351a;border:1px solid #2e7d32;border-radius:12px;padding:18px;margin:16px 0}
+.error{background:#3a1414;border:1px solid #a33;border-radius:10px;padding:12px;margin:10px 0}
+@media(max-width:640px){.hero h1{font-size:30px}}
+</style>
+</head>
+<body>
+<header><div class="nav wrap">
+  <div class="brand">أحمد البرادعي<small>AHMED EL-BRADEE • GRAPHIC DESIGNER</small></div>
+  <a class="navlink" href="#services">الخدمات</a>
+  <a class="navlink" href="#work">أعمالي</a>
+  <a class="navlink" href="#packages">الباقات</a>
+  <div class="spacer"></div>
+  <button class="ghost" id="langToggle" type="button">EN</button>
+  <a class="btn ghost" href="/admin.html">⚙ لوحة التحكم</a>
+  <button type="button" id="cartBtn">🛒 السلة (<span id="cartCount">0</span>)</button>
+</div></header>
+
+<main class="wrap">
+<section class="hero">
+  <span class="badge">● متاح لاستقبال مشاريع جديدة</span>
+  <h1 data-i18n="hero_h1">هوية بصرية <span class="gold-text">فاخرة</span><br>تخلي براندك يتشاف ومايتنسيش</h1>
+  <p class="tagline">PREMIUM • EFFECTIVE • UNFORGETTABLE</p>
+  <p class="muted">أنا أحمد البرادعي، جرافيك ديزاينر بخبرة <b>7 سنين</b> في تصميم اللوجوهات والهويات البصرية وحملات السوشيال ميديا. اطلب خدمتك من المتجر، وخلّي شغلك يطلع بالمستوى اللي يستاهله.</p>
+  <p><b>7+</b> سنين خبرة &nbsp;•&nbsp; <b>12+</b> مشروع على Behance &nbsp;•&nbsp; <b>15</b> خدمة تصميم</p>
+  <p><a class="btn" href="#services">تصفّح الخدمات واطلب</a> &nbsp; <a class="btn ghost" id="behanceLink" href="https://www.behance.net/ahmedelbradee" target="_blank" rel="noopener">شوف البورتفوليو على Behance ↗</a></p>
+</section>
+
+<div class="steps" id="stepsBar">
+  <div class="step active" id="step1Box"><b>١ — السلة والخدمات</b><br><span class="muted">اختار الخدمات وضيفها للسلة</span></div>
+  <div class="step" id="step2Box"><b>٢ — تفاصيل المشروع</b><br><span class="muted">بياناتك وبيانات المشروع</span></div>
+  <div class="step" id="step3Box"><b>٣ — الدفع والتأكيد</b><br><span class="muted">العربون والتأكيد في نفس الصفحة</span></div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:start" id="mainGrid">
+<div>
+<section id="services">
+  <h2>خدمات التصميم بأسعار واضحة</h2>
+  <p class="muted">اختار الخدمة، ضيفها للسلة، وكمّل طلبك هنا في نفس الصفحة — سلة، نموذج تفاصيل مشروع، دفع وتأكيد، من غير ما تخرج لأي مكان تاني. الأسعار بالجنيه المصري.</p>
+  <div class="filters" id="filters"></div>
+  <div class="grid" id="servicesGrid"></div>
+</section>
+
+<section id="packages"><h2>باقات جاهزة توفر عليك</h2><div class="grid" id="packagesGrid"></div></section>
+
+<section id="work"><h2>من البورتفوليو على Behance</h2><p class="muted">مشاريع حقيقية منشورة على حسابي — دوس على أي مشروع عشان تشوفه كامل على Behance.</p><div class="grid" id="projectsGrid"></div></section>
+
+<section id="orderForm">
+  <h2>تفاصيل المشروع والطلب</h2>
+  <p class="muted">الحقول اللي عليها <span class="required">*</span> هي الضرورية بس، عشان نسهّل على العميل.</p>
+  <form id="orderFormEl">
+    <h3>١) بيانات العميل</h3>
+    <label>الاسم الكامل <span class="required">*</span></label><input name="clientName" required>
+    <label>رقم الهاتف <span class="required">*</span></label><input name="phone" required inputmode="tel" dir="ltr" style="text-align:right">
+    <label>واتساب (لو مختلف)</label><input name="whatsapp" inputmode="tel">
+    <label>الإيميل</label><input name="email" type="email">
+    <label>المدينة</label><input name="city">
+    <h3>٢) بيانات البراند</h3>
+    <label>اسم البراند</label><input name="brandName">
+    <label>نشاط البراند</label><input name="brandActivity" placeholder="مطعم، كافيه، تجميل، تعليم...">
+    <h3>٣) تفاصيل المشروع</h3>
+    <label>وصف المشروع <span class="required">*</span></label><textarea name="projectDesc" required minlength="3" rows="3" placeholder="سطر واحد يشرح اللي محتاجه"></textarea>
+    <label>هدف المشروع</label><input name="goal">
+    <label>الجمهور المستهدف</label><input name="audience">
+    <h3>٤) الألوان والريفرانس</h3>
+    <label>الألوان المطلوبة</label><input name="colorsWanted" placeholder="مثال: ذهبي وأسود">
+    <label>ألوان تجنبها</label><input name="colorsAvoid">
+    <label>روابط ريفرانس (لو متاح)</label><input name="referenceLinks" placeholder="روابط أمثلة تعجبك">
+    <p class="muted">لو عندك صور ريفرانس، ابعتها واتساب بعد تأكيد الطلب.</p>
+    <h3>٥) التسليم والميزانية</h3>
+    <label>ميعاد التسليم المطلوب</label><input name="deliveryDate" type="date">
+    <label>الميزانية التقريبية</label><input name="budget">
+    <label>ملاحظات</label><textarea name="notes" rows="2"></textarea>
+    <div class="rules" id="rulesBox"></div>
+    <label><input type="checkbox" id="agreeRules" style="width:auto"> أوافق على قواعد الشغل <span class="required">*</span></label>
+    <div id="formError" class="error" style="display:none"></div>
+    <button type="submit" style="width:100%;font-size:18px">تأكيد الطلب في نفس الصفحة ✓</button>
+  </form>
+  <div id="confirmBox" class="success" style="display:none"></div>
+</section>
+</div>
+
+<aside><div class="summary" id="cartSummary"><h3>ملخص الطلب</h3><div id="cartItems"><p class="muted">السلة فاضية — ضيف خدمات من فوق.</p></div><hr><p>الإجمالي التقديري: <b id="cartTotal">0 جنيه</b></p><p>العربون المطلوب لبدء الشغل (<span id="depositPct">50</span>%): <b id="cartDeposit">0 جنيه</b></p><p>الباقي قبل التسليم: <b id="cartRemaining">0 جنيه</b></p><p class="muted" id="whatsappNote"></p></div></aside>
+</div>
+
+<section><h2>من الطلب للتسليم</h2><p class="muted">01 اختار وأكّد طلبك هنا • 02 نفهم البراند • 03 التصميم والتعديلات • 04 التسليم النهائي بملفات منظمة.</p></section>
+</main>
+<div class="cartbar" id="cartBar"><span id="cartBarText"></span><button type="button" id="goOrder">كمّل الطلب</button></div>
+<script>
+let STORE=null, cart=[], lang='ar';
+const I18N={
+ en:{services:'Design services with clear prices',packages:'Ready packages to save you',work:'From my Behance portfolio',order:'Project details & order',confirm:'Confirm order on this page ✓'},
+ ar:{services:'خدمات التصميم بأسعار واضحة',packages:'باقات جاهزة توفر عليك',work:'من البورتفوليو على Behance',order:'تفاصيل المشروع والطلب',confirm:'تأكيد الطلب في نفس الصفحة ✓'}};
+async function loadStore(){
+  const r=await fetch('/api/store',{cache:'no-store'}); STORE=await r.json();
+  document.getElementById('depositPct').textContent=STORE.depositPercent;
+  document.getElementById('behanceLink').href=STORE.behance;
+  document.getElementById('whatsappNote').textContent='بعد التأكيد تقدر تبعت ملخص الطلب واتساب لأحمد على '+STORE.whatsapp;
+  document.getElementById('rulesBox').innerHTML='<b>قواعد الشغل:</b><br>• عربون '+STORE.depositPercent+'% لبدء الشغل، والباقي قبل التسليم.<br>• ليك '+STORE.freeRounds+' جولات تعديلات مجانية، وبعدها '+STORE.extraPercent+'% من قيمة المشروع لكل جولة إضافية.';
+  renderFilters(); renderServices('all'); renderPackages(); renderProjects(); renderCart();
+}
+function t(s,en){return lang==='en'?(en||s):s}
+function renderFilters(){
+  const cats=[...new Set(STORE.services.map(s=>s.category))];
+  const f=document.getElementById('filters'); f.innerHTML='';
+  const all=document.createElement('button'); all.textContent=lang==='en'?'All':'الكل'; all.className='active'; all.type='button';
+  all.onclick=()=>{renderServices('all'); [...f.children].forEach(b=>b.classList.remove('active')); all.classList.add('active')}; f.appendChild(all);
+  cats.forEach(c=>{const b=document.createElement('button'); const sv=STORE.services.find(s=>s.category===c); b.textContent=t(sv.category,sv.categoryEn); b.type='button';
+    b.onclick=()=>{renderServices(c); [...f.children].forEach(x=>x.classList.remove('active')); b.classList.add('active')}; f.appendChild(b)});
+}
+function renderServices(cat){
+  const g=document.getElementById('servicesGrid'); g.innerHTML='';
+  STORE.services.filter(s=>cat==='all'||s.category===cat).forEach(s=>{
+    const d=document.createElement('div'); d.className='card';
+    d.innerHTML='<h3>'+esc(t(s.name,s.nameEn))+'</h3><p class="muted">'+esc(t(s.desc||'',s.descEn||''))+'</p><p class="price">'+s.price.toLocaleString()+' جنيه</p>';
+    const b=document.createElement('button'); b.textContent=lang==='en'?'Add to cart':'ضيف للسلة'; b.type='button';
+    b.onclick=()=>{addToCart(s.id)}; d.appendChild(b); g.appendChild(d);
+  });
+}
+function renderPackages(){
+  const g=document.getElementById('packagesGrid'); g.innerHTML='';
+  STORE.packages.forEach(p=>{const d=document.createElement('div'); d.className='card';
+    d.innerHTML='<h3>'+esc(t(p.name,p.nameEn))+'</h3><p class="muted">'+esc(t(p.unit||'',p.unitEn||''))+'</p><ul>'+(lang==='en'?(p.featuresEn||p.features):p.features).map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul><p class="price">'+p.price.toLocaleString()+' جنيه</p>';
+    const b=document.createElement('button'); b.textContent=lang==='en'?'Add package':'ضيف الباقة'; b.type='button'; b.onclick=()=>{addToCart(p.id)}; d.appendChild(b); g.appendChild(d);});
+}
+function renderProjects(){
+  const g=document.getElementById('projectsGrid'); g.innerHTML='';
+  STORE.projects.forEach(p=>{const d=document.createElement('div'); d.className='card';
+    d.innerHTML='<h3>'+esc(p.title)+'</h3><p class="muted">'+esc(p.category)+'</p><a href="'+esc(p.url)+'" target="_blank" rel="noopener">Behance ↗</a>'; g.appendChild(d);});
+}
+function addToCart(id){const ex=cart.find(i=>i.id===id); if(ex) ex.qty++; else cart.push({id,qty:1}); renderCart();}
+function cartTotal(){let tot=0; const by=new Map([...STORE.services,...STORE.packages].map(x=>[x.id,x])); cart.forEach(i=>{const f=by.get(i.id); if(f) tot+=f.price*i.qty}); return tot;}
+function renderCart(){
+  const by=new Map([...STORE.services,...STORE.packages].map(x=>[x.id,x]));
+  document.getElementById('cartCount').textContent=cart.reduce((a,i)=>a+i.qty,0);
+  const box=document.getElementById('cartItems');
+  if(!cart.length){box.innerHTML='<p class="muted">السلة فاضية — ضيف خدمات من فوق.</p>'}
+  else box.innerHTML=cart.map(i=>{const f=by.get(i.id); return f?'<p>'+esc(t(f.name,f.nameEn))+' × '+i.qty+' — '+(f.price*i.qty).toLocaleString()+' جنيه</p>':''}).join('');
+  const total=cartTotal(), dep=Math.round(total*STORE.depositPercent/100);
+  document.getElementById('cartTotal').textContent=total.toLocaleString()+' جنيه';
+  document.getElementById('cartDeposit').textContent=dep.toLocaleString()+' جنيه';
+  document.getElementById('cartRemaining').textContent=(total-dep).toLocaleString()+' جنيه';
+  const bar=document.getElementById('cartBar');
+  if(cart.length){bar.style.display='flex'; document.getElementById('cartBarText').textContent='السلة: '+total.toLocaleString()+' جنيه — '+cart.reduce((a,i)=>a+i.qty,0)+' خدمة';} else bar.style.display='none';
+}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.getElementById('langToggle').onclick=()=>{
+  lang=lang==='ar'?'en':'ar';
+  document.documentElement.lang=lang; document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+  document.getElementById('langToggle').textContent=lang==='ar'?'EN':'عربي';
+  if(STORE){renderFilters(); renderServices('all'); renderPackages(); renderCart();}
+};
+document.getElementById('cartBtn').onclick=()=>{document.getElementById('cartSummary').scrollIntoView({behavior:'smooth'})};
+document.getElementById('goOrder').onclick=()=>{document.getElementById('orderForm').scrollIntoView({behavior:'smooth'})};
+document.getElementById('orderFormEl').addEventListener('submit',async(e)=>{
+  e.preventDefault();
+  const err=document.getElementById('formError'); err.style.display='none';
+  if(!document.getElementById('agreeRules').checked){err.textContent='لازم توافق على قواعد الشغل قبل التأكيد'; err.style.display='block'; return;}
+  const fd=new FormData(e.target); const body={items:cart,agreeRules:true};
+  fd.forEach((v,k)=>body[k]=v);
+  try{
+    const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const j=await r.json();
+    if(!j.ok){err.textContent=j.error||'حصل خطأ، حاول تاني'; err.style.display='block'; return;}
+    const by=new Map([...STORE.services,...STORE.packages].map(x=>[x.id,x]));
+    const lines=cart.map(i=>{const f=by.get(i.id); return f?('• '+f.name+' × '+i.qty+' — '+(f.price*i.qty)+' جنيه'):''}).filter(Boolean).join('\n');
+    const msg='طلب جديد #'+j.orderNumber+'%0Aالاسم: '+encodeURIComponent(body.clientName||'')+'%0Aالهاتف: '+encodeURIComponent(body.phone||'')+'%0A'+encodeURIComponent(lines)+'%0Aالإجمالي: '+j.total+' جنيه%0Aالعربون: '+j.deposit+' جنيه%0Aوصف المشروع: '+encodeURIComponent(body.projectDesc||'');
+    const box=document.getElementById('confirmBox');
+    box.style.display='block';
+    box.innerHTML='<h3>✅ طلبك اتسجل برقم #'+j.orderNumber+'</h3><p>الإجمالي: <b>'+j.total.toLocaleString()+' جنيه</b> — العربون: <b>'+j.deposit.toLocaleString()+' جنيه</b> — الباقي: <b>'+(j.total-j.deposit).toLocaleString()+' جنيه</b></p><p>هنراجع طلبك ونرد عليك على واتساب.</p><p><a class="btn" target="_blank" rel="noopener" href="https://wa.me/'+STORE.whatsappIntl+'?text='+msg+'">إرسال ملخص الطلب على واتساب</a></p>';
+    box.scrollIntoView({behavior:'smooth'}); cart=[]; renderCart(); e.target.reset();
+    document.getElementById('step3Box').classList.add('done');
+  }catch(ex){err.textContent='تعذر الاتصال بالسيرفر — حاول تاني'; err.style.display='block';}
+});
+loadStore();
+</script>
+</body>
+</html>
