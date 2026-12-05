@@ -271,6 +271,7 @@ app.post('/api/admin/settings', requireAdmin, (req, res) => {
   if (Number.isFinite(Number(b.extraPercent))) s.extraPercent = Number(b.extraPercent);
   if (typeof b.behance === 'string' && b.behance.trim()) s.behance = b.behance.trim();
   if (typeof b.storeName === 'string' && b.storeName.trim()) s.storeName = b.storeName.trim();
+  if (typeof b.profileImage === 'string' && b.profileImage.trim()) s.profileImage = b.profileImage.trim();
   saveDb();
   res.json({ ok: true, settings: s });
 });

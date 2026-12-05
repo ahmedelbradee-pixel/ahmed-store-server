@@ -56,7 +56,7 @@ table{width:100%;border-collapse:collapse} th,td{border-bottom:1px solid var(--b
 
   <div id="tab-orders" class="card"><h2>الطلبات</h2><div id="ordersList"><p class="muted">جارِ التحميل...</p></div></div>
 
-  <div id="tab-services" class="card" style="display:none"><h2>الخدمات والمنتجات</h2><p class="muted">عدّل الاسم أو السعر أو السعر قبل الخصم، واحذف أي خدمة، أو ضيف منتج جديد — دوس حفظ والتعديل بيظهر فوراً في المتجر الرئيسي.</p><div id="servicesList"></div>
+  <div id="tab-services" class="card" style="display:none"><h2>الخدمات والمنتجات</h2><p class="muted">عدّل الاسم أو السعر أو السعر قبل الخصم أو رابط الصورة، واحذف أي خدمة، أو ضيف منتج جديد — دوس حفظ والتعديل بيظهر فوراً في المتجر الرئيسي.</p><div id="servicesList"></div>
     <div class="addbox"><h3>➕ إضافة منتج / خدمة جديدة</h3>
       <label>اسم الخدمة</label><input id="newSvcName" placeholder="مثال: تصميم بوستر">
       <label>السعر (جنيه)</label><input id="newSvcPrice" type="number" min="0" placeholder="500">
@@ -68,7 +68,7 @@ table{width:100%;border-collapse:collapse} th,td{border-bottom:1px solid var(--b
     </div>
     <p><button type="button" id="saveServices">حفظ الخدمات</button></p></div>
 
-  <div id="tab-packages" class="card" style="display:none"><h2>الباقات والعروض</h2><p class="muted">عدّل أو احذف أي باقة، أو ضيف عرض جديد — دوس حفظ والتعديل بيظهر فوراً في المتجر الرئيسي.</p><div id="packagesList"></div>
+  <div id="tab-packages" class="card" style="display:none"><h2>الباقات والعروض</h2><p class="muted">عدّل أو احذف أي باقة، أو ضيف عرض جديد — وغيّر صورة أي باقة من الخانة اللي تحتها. دوس حفظ والتعديل بيظهر فوراً في المتجر الرئيسي.</p><div id="packagesList"></div>
     <div class="addbox"><h3>➕ إضافة باقة / عرض جديد</h3>
       <label>اسم الباقة</label><input id="newPkgName" placeholder="مثال: باقة رمضان">
       <label>السعر (جنيه)</label><input id="newPkgPrice" type="number" min="0" placeholder="2000">
@@ -95,6 +95,8 @@ table{width:100%;border-collapse:collapse} th,td{border-bottom:1px solid var(--b
     <label>عدد جولات التعديلات المجانية</label><input id="setFree" type="number" min="0">
     <label>نسبة الجولة الإضافية %</label><input id="setExtra" type="number" min="0">
     <label>رابط Behance</label><input id="setBehance" dir="ltr">
+    <label>رابط صورة البروفايل</label><input id="setProfileImage" dir="ltr" placeholder="/assets/profile.jpg أو رابط صورة">
+    <p class="muted">صورة البروفايل هي الصورة اللي ظاهرة في الهيدر وفي أول المتجر. حط رابط صورة (أو ارفع الصورة على GitHub في public/assets/ وحط مسارها هنا).</p>
     <p><button type="button" id="saveSettings">حفظ الإعدادات</button></p>
   </div>
 
@@ -137,7 +139,8 @@ async function openPanel(){
   if(store){renderServicesEditor(); renderPackagesEditor(); renderProjectsEditor();
     document.getElementById('setWhatsapp').value=store.whatsapp||'';
     document.getElementById('setDeposit').value=store.depositPercent; document.getElementById('setFree').value=store.freeRounds;
-    document.getElementById('setExtra').value=store.extraPercent; document.getElementById('setBehance').value=store.behance||'';}
+    document.getElementById('setExtra').value=store.extraPercent; document.getElementById('setBehance').value=store.behance||'';
+    document.getElementById('setProfileImage').value=store.profileImage||'';}
   loadOrders();
 }
 async function loadOrders(){
@@ -150,15 +153,21 @@ async function loadOrders(){
 function renderServicesEditor(){
   const box=document.getElementById('servicesList'); box.innerHTML='';
   const head=document.createElement('div'); head.className='row5 muted'; head.innerHTML='<span>الاسم</span><span>السعر</span><span>قبل الخصم</span><span>التصنيف</span><span></span>'; box.appendChild(head);
-  store.services.forEach((s,i)=>{const d=document.createElement('div'); d.className='row5';
-    d.innerHTML='<input data-k="name" data-i="'+i+'" value="'+esc(s.name)+'"><input data-k="price" data-i="'+i+'" type="number" min="0" value="'+s.price+'"><input data-k="oldPrice" data-i="'+i+'" type="number" min="0" placeholder="—" value="'+(s.oldPrice||'')+'"><select data-k="category" data-i="'+i+'">'+['identity','social','print','digital'].map(c=>'<option value="'+c+'"'+(s.category===c?' selected':'')+'>'+c+'</option>').join('')+'</select><button type="button" class="del" data-del-svc="'+i+'">✕</button>'; box.appendChild(d);});
+  store.services.forEach((s,i)=>{const wrap=document.createElement('div'); wrap.style.cssText='border-bottom:1px solid var(--border);padding:8px 0';
+    const d=document.createElement('div'); d.className='row5';
+    d.innerHTML='<input data-k="name" data-i="'+i+'" value="'+esc(s.name)+'"><input data-k="price" data-i="'+i+'" type="number" min="0" value="'+s.price+'"><input data-k="oldPrice" data-i="'+i+'" type="number" min="0" placeholder="—" value="'+(s.oldPrice||'')+'"><select data-k="category" data-i="'+i+'">'+['identity','social','print','digital'].map(c=>'<option value="'+c+'"'+(s.category===c?' selected':'')+'>'+c+'</option>').join('')+'</select><button type="button" class="del" data-del-svc="'+i+'">✕</button>';
+    const img=document.createElement('input'); img.setAttribute('data-k','image'); img.setAttribute('data-i',String(i)); img.dir='ltr'; img.placeholder='رابط صورة المنتج — مثال: /assets/project-01.png'; img.value=s.image||'';
+    wrap.appendChild(d); wrap.appendChild(img); box.appendChild(wrap);});
   box.querySelectorAll('[data-del-svc]').forEach(b=>b.onclick=()=>{if(confirm('تحذف الخدمة دي من المتجر؟')){store.services.splice(Number(b.dataset.delSvc),1); renderServicesEditor();}});
 }
 function renderPackagesEditor(){
   const box=document.getElementById('packagesList'); box.innerHTML='';
   const head=document.createElement('div'); head.className='row5 muted'; head.innerHTML='<span>الاسم</span><span>السعر</span><span>قبل الخصم</span><span>الوحدة</span><span></span>'; box.appendChild(head);
-  store.packages.forEach((p,i)=>{const d=document.createElement('div'); d.className='row5';
-    d.innerHTML='<input data-k="name" data-i="'+i+'" value="'+esc(p.name)+'"><input data-k="price" data-i="'+i+'" type="number" min="0" value="'+p.price+'"><input data-k="oldPrice" data-i="'+i+'" type="number" min="0" placeholder="—" value="'+(p.oldPrice||'')+'"><input data-k="unit" data-i="'+i+'" value="'+esc(p.unit||'')+'"><button type="button" class="del" data-del-pkg="'+i+'">✕</button>'; box.appendChild(d);});
+  store.packages.forEach((p,i)=>{const wrap=document.createElement('div'); wrap.style.cssText='border-bottom:1px solid var(--border);padding:8px 0';
+    const d=document.createElement('div'); d.className='row5';
+    d.innerHTML='<input data-k="name" data-i="'+i+'" value="'+esc(p.name)+'"><input data-k="price" data-i="'+i+'" type="number" min="0" value="'+p.price+'"><input data-k="oldPrice" data-i="'+i+'" type="number" min="0" placeholder="—" value="'+(p.oldPrice||'')+'"><input data-k="unit" data-i="'+i+'" value="'+esc(p.unit||'')+'"><button type="button" class="del" data-del-pkg="'+i+'">✕</button>';
+    const img=document.createElement('input'); img.setAttribute('data-k','image'); img.setAttribute('data-i',String(i)); img.dir='ltr'; img.placeholder='رابط صورة العرض — مثال: /assets/project-12.png'; img.value=p.image||'';
+    wrap.appendChild(d); wrap.appendChild(img); box.appendChild(wrap);});
   box.querySelectorAll('[data-del-pkg]').forEach(b=>b.onclick=()=>{if(confirm('تحذف الباقة دي من المتجر؟')){store.packages.splice(Number(b.dataset.delPkg),1); renderPackagesEditor();}});
 }
 function renderProjectsEditor(){
@@ -174,12 +183,14 @@ function collectList(box, orig){
     const oldEl=box.querySelector('[data-k="oldPrice"][data-i="'+i+'"]');
     const catEl=box.querySelector('[data-k="category"][data-i="'+i+'"]');
     const unitEl=box.querySelector('[data-k="unit"][data-i="'+i+'"]');
+    const imgEl=box.querySelector('[data-k="image"][data-i="'+i+'"]');
     const out={...x,
       name:nameEl?nameEl.value:x.name,
       price:priceEl?Number(priceEl.value)||0:x.price,
       oldPrice:oldEl?(oldEl.value===''?undefined:Number(oldEl.value)||0):x.oldPrice};
     if(catEl) out.category=catEl.value;
     if(unitEl) out.unit=unitEl.value;
+    if(imgEl) out.image=imgEl.value;
     if(out.oldPrice===undefined) delete out.oldPrice;
     return out;
   });
@@ -240,7 +251,8 @@ document.getElementById('saveSettings').onclick=async()=>{
     depositPercent:Number(document.getElementById('setDeposit').value),
     freeRounds:Number(document.getElementById('setFree').value),
     extraPercent:Number(document.getElementById('setExtra').value),
-    behance:document.getElementById('setBehance').value})});
+    behance:document.getElementById('setBehance').value,
+    profileImage:document.getElementById('setProfileImage').value})});
     showMsg('✅ اتحفظت الإعدادات.',true);
   }catch(e){showMsg(esc(e.message));}
 };
