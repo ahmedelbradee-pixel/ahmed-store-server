@@ -45,6 +45,10 @@ table{width:100%;border-collapse:collapse} th,td{border-bottom:1px solid var(--b
   .rowp{grid-template-columns:1fr}
   .tabs button{padding:8px 10px;font-size:14px}
   th,td{padding:6px;font-size:14px}
+  .svc-card{grid-template-columns:64px 1fr;gap:10px}
+  .svc-thumb,.svc-thumb-ph{width:64px;height:64px}
+  .svc-pricebox{grid-column:1/-1}
+  .svc-card .del{grid-column:1/-1;justify-self:end}
 }
 .row5{display:grid;grid-template-columns:1fr 110px 110px 120px 44px;gap:8px;align-items:center;margin:6px 0}
 .row4{display:grid;grid-template-columns:1fr 110px 110px 44px;gap:8px;align-items:center;margin:6px 0}
@@ -52,6 +56,24 @@ table{width:100%;border-collapse:collapse} th,td{border-bottom:1px solid var(--b
 .del{background:#3a1414;color:#ff9a9a;border:1px solid #a33;padding:6px 10px}
 .addbox{background:#111;border:1px dashed var(--gold);border-radius:10px;padding:12px;margin-top:12px}
 .addbox h3{margin:0 0 6px}
+.svc-summary{display:flex;gap:22px;flex-wrap:wrap;background:#111;border:1px solid var(--gold);border-radius:10px;padding:10px 14px;margin:10px 0}
+.svc-summary b{color:var(--gold2);font-size:18px;display:block}
+.svc-card{display:grid;grid-template-columns:76px 1fr 200px 40px;gap:14px;align-items:start;background:#141414;border:1px solid var(--border);border-radius:14px;padding:14px;margin:12px 0}
+.svc-card:hover{border-color:var(--gold)}
+.svc-thumb{width:76px;height:76px;border-radius:10px;object-fit:cover;border:1px solid var(--gold);background:#222}
+.svc-thumb-ph{width:76px;height:76px;border-radius:10px;border:1px dashed var(--gold);display:flex;align-items:center;justify-content:center;color:var(--gold2);font-weight:800;font-size:20px;background:#111}
+.svc-name{font-size:16px;font-weight:700;border:1px solid transparent;background:transparent}
+.svc-name:focus{border-color:var(--gold);background:#111}
+.svc-desc{font-size:13px;color:var(--muted);margin:4px 0 8px}
+.svc-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.svc-meta select{width:auto;padding:6px 10px;font-size:13px}
+.svc-meta input{width:auto;min-width:180px;padding:6px 10px;font-size:13px}
+.svc-imglink input{font-size:12px;padding:7px}
+.svc-pricebox label{font-size:12px;color:var(--muted);margin:6px 0 2px}
+.svc-pricebox label:first-child{margin-top:0}
+.svc-pricebox input{font-weight:800;color:var(--gold2);font-size:16px;padding:8px 10px}
+.svc-pricebox input[data-k="oldPrice"]{font-weight:400;color:var(--muted);font-size:14px;text-decoration:line-through}
+.disc-badge{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:999px;background:#3a2c05;color:#ffd76a;font-size:12px;font-weight:700}
 </style>
 </head>
 <body>
@@ -281,25 +303,72 @@ async function loadOrders(){
     }catch(e){}
   }catch(e){document.getElementById('ordersList').innerHTML='<div class="error">'+esc(e.message)+'</div>'; if(e.message.includes('غير مصرّح')){token=''; localStorage.removeItem('adminToken'); document.getElementById('panel').style.display='none'; document.getElementById('loginCard').style.display='block';}}
 }
+const CAT_AR={identity:'هوية بصرية',social:'سوشيال ميديا',print:'مطبوعات',digital:'ديجيتال'};
+function discText(price, old){const p=Number(price)||0,o=Number(old)||0; return o>p?'خصم '+(o-p).toLocaleString()+' جنيه':'';}
+function thumbHtml(img){return img?'<img class="svc-thumb" src="'+esc(img)+'" alt="">':'<div class="svc-thumb-ph">AE</div>';}
+function liveCardBadges(box){
+  box.oninput=e=>{
+    const t=e.target; const card=t.closest('.svc-card'); if(!card) return;
+    if(t.dataset.k==='image'){const w=card.querySelector('[data-thumbwrap]'); if(w) w.innerHTML=thumbHtml(t.value.trim());}
+    if(t.dataset.k==='price'||t.dataset.k==='oldPrice'){
+      const p=card.querySelector('[data-k="price"]'); const o=card.querySelector('[data-k="oldPrice"]'); const b=card.querySelector('[data-disc]');
+      const txt=discText(p?p.value:0,o?o.value:0); if(b){b.textContent=txt; b.style.display=txt?'':'none';}
+    }
+  };
+}
 function renderServicesEditor(){
   const box=document.getElementById('servicesList'); box.innerHTML='';
-  const head=document.createElement('div'); head.className='row5 muted'; head.innerHTML='<span>الاسم</span><span>السعر</span><span>قبل الخصم</span><span>التصنيف</span><span></span>'; box.appendChild(head);
-  store.services.forEach((s,i)=>{const wrap=document.createElement('div'); wrap.style.cssText='border-bottom:1px solid var(--border);padding:8px 0';
-    const d=document.createElement('div'); d.className='row5';
-    d.innerHTML='<input data-k="name" data-i="'+i+'" value="'+esc(s.name)+'"><input data-k="price" data-i="'+i+'" type="number" min="0" value="'+s.price+'"><input data-k="oldPrice" data-i="'+i+'" type="number" min="0" placeholder="—" value="'+(s.oldPrice||'')+'"><select data-k="category" data-i="'+i+'">'+['identity','social','print','digital'].map(c=>'<option value="'+c+'"'+(s.category===c?' selected':'')+'>'+c+'</option>').join('')+'</select><button type="button" class="del" data-del-svc="'+i+'">✕</button>';
-    const img=document.createElement('input'); img.setAttribute('data-k','image'); img.setAttribute('data-i',String(i)); img.dir='ltr'; img.placeholder='رابط صورة المنتج — مثال: /assets/project-01.png'; img.value=s.image||'';
-    wrap.appendChild(d); wrap.appendChild(img); box.appendChild(wrap);});
+  const withDisc=store.services.filter(s=>Number(s.oldPrice||0)>Number(s.price||0)).length;
+  const avg=store.services.length?Math.round(store.services.reduce((a,s)=>a+Number(s.price||0),0)/store.services.length):0;
+  const sum=document.createElement('div'); sum.className='svc-summary';
+  sum.innerHTML='<div><b>'+store.services.length+'</b>خدمة</div><div><b>'+withDisc+'</b>فيها خصم</div><div><b>'+avg.toLocaleString()+' جنيه</b>متوسط السعر</div>';
+  box.appendChild(sum);
+  store.services.forEach((s,i)=>{
+    const card=document.createElement('article'); card.className='svc-card';
+    card.innerHTML='<span data-thumbwrap="'+i+'">'+thumbHtml(s.image)+'</span>'
+    +'<div class="svc-main">'
+    +'<input class="svc-name" data-k="name" data-i="'+i+'" value="'+esc(s.name)+'">'
+    +(s.desc?'<div class="svc-desc">'+esc(s.desc)+'</div>':'')
+    +'<div class="svc-meta"><select data-k="category" data-i="'+i+'">'+['identity','social','print','digital'].map(c=>'<option value="'+c+'"'+(s.category===c?' selected':'')+'>'+CAT_AR[c]+'</option>').join('')+'</select></div>'
+    +'<div class="svc-imglink"><input data-k="image" data-i="'+i+'" dir="ltr" placeholder="رابط صورة المنتج — مثال: /assets/project-01.png" value="'+esc(s.image||'')+'"></div>'
+    +'</div>'
+    +'<div class="svc-pricebox">'
+    +'<label>السعر (جنيه)</label><input data-k="price" data-i="'+i+'" type="number" min="0" value="'+s.price+'">'
+    +'<label>السعر قبل الخصم</label><input data-k="oldPrice" data-i="'+i+'" type="number" min="0" placeholder="—" value="'+(s.oldPrice||'')+'">'
+    +'<span class="disc-badge" data-disc="'+i+'" style="'+(discText(s.price,s.oldPrice)?'':'display:none')+'">'+discText(s.price,s.oldPrice)+'</span>'
+    +'</div>'
+    +'<button type="button" class="del" data-del-svc="'+i+'" title="حذف الخدمة">✕</button>';
+    box.appendChild(card);
+  });
   box.querySelectorAll('[data-del-svc]').forEach(b=>b.onclick=()=>{if(confirm('تحذف الخدمة دي من المتجر؟')){store.services.splice(Number(b.dataset.delSvc),1); renderServicesEditor();}});
+  liveCardBadges(box);
 }
 function renderPackagesEditor(){
   const box=document.getElementById('packagesList'); box.innerHTML='';
-  const head=document.createElement('div'); head.className='row5 muted'; head.innerHTML='<span>الاسم</span><span>السعر</span><span>قبل الخصم</span><span>الوحدة</span><span></span>'; box.appendChild(head);
-  store.packages.forEach((p,i)=>{const wrap=document.createElement('div'); wrap.style.cssText='border-bottom:1px solid var(--border);padding:8px 0';
-    const d=document.createElement('div'); d.className='row5';
-    d.innerHTML='<input data-k="name" data-i="'+i+'" value="'+esc(p.name)+'"><input data-k="price" data-i="'+i+'" type="number" min="0" value="'+p.price+'"><input data-k="oldPrice" data-i="'+i+'" type="number" min="0" placeholder="—" value="'+(p.oldPrice||'')+'"><input data-k="unit" data-i="'+i+'" value="'+esc(p.unit||'')+'"><button type="button" class="del" data-del-pkg="'+i+'">✕</button>';
-    const img=document.createElement('input'); img.setAttribute('data-k','image'); img.setAttribute('data-i',String(i)); img.dir='ltr'; img.placeholder='رابط صورة العرض — مثال: /assets/project-12.png'; img.value=p.image||'';
-    wrap.appendChild(d); wrap.appendChild(img); box.appendChild(wrap);});
+  const withDisc=store.packages.filter(p=>Number(p.oldPrice||0)>Number(p.price||0)).length;
+  const minPrice=store.packages.length?Math.min(...store.packages.map(p=>Number(p.price||0))):0;
+  const sum=document.createElement('div'); sum.className='svc-summary';
+  sum.innerHTML='<div><b>'+store.packages.length+'</b>باقة / عرض</div><div><b>'+withDisc+'</b>فيها خصم</div><div><b>'+minPrice.toLocaleString()+' جنيه</b>أقل سعر باقة</div>';
+  box.appendChild(sum);
+  store.packages.forEach((p,i)=>{
+    const card=document.createElement('article'); card.className='svc-card';
+    card.innerHTML='<span data-thumbwrap="'+i+'">'+thumbHtml(p.image)+'</span>'
+    +'<div class="svc-main">'
+    +'<input class="svc-name" data-k="name" data-i="'+i+'" value="'+esc(p.name)+'">'
+    +'<div class="svc-desc">'+((p.features||[]).length?((p.features||[]).length+' مميزات'):'')+'</div>'
+    +'<div class="svc-meta"><input data-k="unit" data-i="'+i+'" placeholder="الوحدة — مثال: 10 بوستات" value="'+esc(p.unit||'')+'"></div>'
+    +'<div class="svc-imglink"><input data-k="image" data-i="'+i+'" dir="ltr" placeholder="رابط صورة العرض — مثال: /assets/project-12.png" value="'+esc(p.image||'')+'"></div>'
+    +'</div>'
+    +'<div class="svc-pricebox">'
+    +'<label>السعر (جنيه)</label><input data-k="price" data-i="'+i+'" type="number" min="0" value="'+p.price+'">'
+    +'<label>السعر قبل الخصم</label><input data-k="oldPrice" data-i="'+i+'" type="number" min="0" placeholder="—" value="'+(p.oldPrice||'')+'">'
+    +'<span class="disc-badge" data-disc="'+i+'" style="'+(discText(p.price,p.oldPrice)?'':'display:none')+'">'+discText(p.price,p.oldPrice)+'</span>'
+    +'</div>'
+    +'<button type="button" class="del" data-del-pkg="'+i+'" title="حذف الباقة">✕</button>';
+    box.appendChild(card);
+  });
   box.querySelectorAll('[data-del-pkg]').forEach(b=>b.onclick=()=>{if(confirm('تحذف الباقة دي من المتجر؟')){store.packages.splice(Number(b.dataset.delPkg),1); renderPackagesEditor();}});
+  liveCardBadges(box);
 }
 function renderProjectsEditor(){
   const box=document.getElementById('projectsList'); box.innerHTML='';
