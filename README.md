@@ -32,6 +32,21 @@ and the same data file.
 Admin password is checked server-side against a salted SHA-256 hash.
 It is never stored in plaintext. The hash format is `salt$hex`.
 
+## Database (real backend)
+
+When the `DATABASE_URL` environment variable is set (Postgres connection
+string), the app stores everything in Postgres instead of the JSON file:
+one `store_data` row (id=1, JSONB) holds the catalog, orders and settings,
+and an `admin_sessions` table keeps admin logins valid across server
+instances. Data then survives redeploys and is shared by every instance.
+
+- On Vercel: create a Postgres database from the project dashboard
+  (Storage → Postgres, free plan) and link its variables to Production —
+  Vercel sets `DATABASE_URL` for you. No code change needed.
+- Without `DATABASE_URL` the app falls back to the local `data.json`
+  file (handy for local development, but not durable on serverless
+  hosting — orders and edits can be lost on redeploy).
+
 ## Deploy on Render (recommended)
 
 1. Push this folder to a GitHub repository (see below).
@@ -66,8 +81,8 @@ It is never stored in plaintext. The hash format is `salt$hex`.
 Notes:
 - Render free tier sleeps after inactivity and its disk is ephemeral:
   orders / edits saved in `data.json` may be lost on a redeploy or a
-  disk reset. For long-term persistence, attach a Render Disk (mount
-  it and set the data file path) or move the store to Render Postgres.
+  disk reset. For durable storage set `DATABASE_URL` to a Postgres
+  database (see "Database" above) instead of relying on the file.
 - The first request after a sleep can take ~30–60 seconds to wake up.
 
 ## Deploy on Vercel (alternative, static-only caveat)

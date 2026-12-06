@@ -4,15 +4,17 @@
  * Single Express app, no build step.
  * - Public store: GET /  (public/index.html) — loads everything from /api/store
  * - Admin panel: GET /admin.html — separate page, password login, server-side check
- * - Data: JSON file (data.json) in the app directory, in-memory cache.
- *   On Render free tier the disk is ephemeral; for long-term persistence
- *   attach a Render Disk or move the store to Postgres. The JSON file
- *   is the fallback that keeps the app runnable anywhere.
+ * - Data: Postgres (DATABASE_URL) when available — the real backend.
+ *   Orders, catalog edits and settings are stored in one JSONB row
+ *   (store_data, id=1) plus a durable admin_sessions table, so data
+ *   survives redeploys and is shared across server instances.
+ *   Without DATABASE_URL it falls back to a local JSON file (data.json),
+ *   which keeps the app runnable anywhere for development.
  *
  * Admin password:
  * - Checked server-side only, against a salted SHA-256 hash.
  * - The hash comes from env ADMIN_PASSWORD_HASH (format "salt$hex"),
- *   else from the stored hash in data.json (after a password change),
+ *   else from the stored hash in the database (after a password change),
  *   else from the built-in default hash below.
  * - The plaintext password is NEVER stored in code, in a file, or in logs.
  */
@@ -131,25 +133,89 @@ function defaultDb() {
   };
 }
 let db = defaultDb();
-function loadDb() {
+// ---------- persistence: Postgres when DATABASE_URL is set, JSON file otherwise ----------
+let pool = null;
+if (process.env.DATABASE_URL) {
+  try {
+    const { Pool } = require('pg');
+    pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false } });
+    pool.on('error', (e) => console.error('Postgres pool error:', e.message));
+  } catch (e) { console.error('pg module not available, falling back to JSON file:', e.message); pool = null; }
+}
+function mergeIntoDefaults(raw) {
+  return { ...defaultDb(), ...raw, settings: { ...defaultDb().settings, ...((raw && raw.settings) || {}) } };
+}
+async function initDb() {
+  if (pool) {
+    await pool.query('CREATE TABLE IF NOT EXISTS store_data (id INT PRIMARY KEY, data JSONB NOT NULL)');
+    await pool.query('CREATE TABLE IF NOT EXISTS admin_sessions (token TEXT PRIMARY KEY, created_at TIMESTAMPTZ NOT NULL DEFAULT now())');
+    const r = await pool.query('SELECT data FROM store_data WHERE id = 1');
+    if (r.rows.length) {
+      db = mergeIntoDefaults(r.rows[0].data);
+      console.log('Loaded store data from Postgres.');
+    } else {
+      await pool.query('INSERT INTO store_data (id, data) VALUES (1, $1)', [JSON.stringify(db)]);
+      console.log('Seeded store data into Postgres.');
+    }
+    return;
+  }
   try {
     if (fs.existsSync(DATA_FILE)) {
       const raw = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
-      db = { ...defaultDb(), ...raw, settings: { ...defaultDb().settings, ...(raw.settings || {}) } };
+      db = mergeIntoDefaults(raw);
     }
   } catch (e) { console.error('Failed to load data.json, using defaults:', e.message); }
 }
-function saveDb() {
+async function saveDb() {
+  if (pool) {
+    try {
+      await pool.query(
+        'INSERT INTO store_data (id, data) VALUES (1, $1) ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data',
+        [JSON.stringify(db)]
+      );
+    } catch (e) { console.error('Failed to save to Postgres:', e.message); throw e; }
+    return;
+  }
   try { fs.writeFileSync(DATA_FILE, JSON.stringify(db, null, 2), 'utf8'); } catch (e) { console.error('Failed to save data.json:', e.message); }
 }
-loadDb();
 
 // ---------- sessions ----------
+// In-memory cache, backed by the admin_sessions table in Postgres when
+// available — so a login stays valid even if the next request hits a
+// different server instance (serverless).
 const sessions = new Map(); // token -> createdAt
 function newToken() { return crypto.randomBytes(32).toString('hex'); }
-function requireAdmin(req, res, next) {
+async function sessionValid(token) {
+  if (!token) return false;
+  if (sessions.has(token)) return true;
+  if (pool) {
+    try {
+      const r = await pool.query(
+        "SELECT 1 FROM admin_sessions WHERE token = $1 AND created_at > now() - interval '7 days'",
+        [token]
+      );
+      if (r.rows.length) { sessions.set(token, Date.now()); return true; }
+    } catch (e) { console.error('Session check failed:', e.message); }
+  }
+  return false;
+}
+async function storeSession(token) {
+  sessions.set(token, Date.now());
+  if (pool) {
+    try { await pool.query('INSERT INTO admin_sessions (token) VALUES ($1) ON CONFLICT (token) DO NOTHING', [token]); }
+    catch (e) { console.error('Failed to store session:', e.message); }
+  }
+}
+async function dropSession(token) {
+  sessions.delete(token);
+  if (pool) {
+    try { await pool.query('DELETE FROM admin_sessions WHERE token = $1', [token]); }
+    catch (e) { console.error('Failed to drop session:', e.message); }
+  }
+}
+async function requireAdmin(req, res, next) {
   const token = req.headers['x-admin-token'] || (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
-  if (token && sessions.has(token)) return next();
+  if (await sessionValid(token)) return next();
   return res.status(401).json({ ok: false, error: 'غير مصرّح — سجّل دخول لوحة التحكم أولاً' });
 }
 
@@ -176,7 +242,7 @@ app.get('/api/store', (req, res) => {
 });
 
 // Create an order (public). Only basic fields are required.
-app.post('/api/orders', (req, res) => {
+app.post('/api/orders', async (req, res) => {
   const b = req.body || {};
   const clientName = String(b.clientName || b.name || '').trim();
   const phone = String(b.phone || '').trim();
@@ -222,23 +288,23 @@ app.post('/api/orders', (req, res) => {
     createdAt: new Date().toISOString(),
   };
   db.orders.push(order);
-  saveDb();
+  try { await saveDb(); } catch (e) { return res.status(500).json({ ok: false, error: 'تعذر حفظ الطلب — حاول تاني' }); }
   res.json({ ok: true, id: order.id, orderNumber: order.orderNumber, total, deposit, remaining: order.remaining, notified: true });
 });
 
 // Admin: login (server-side password check only)
-app.post('/api/admin/login', (req, res) => {
+app.post('/api/admin/login', async (req, res) => {
   const pw = (req.body || {}).password;
   if (verifyPassword(pw)) {
     const token = newToken();
-    sessions.set(token, Date.now());
+    await storeSession(token);
     return res.json({ ok: true, token });
   }
   return res.status(401).json({ ok: false, error: 'كلمة السر غير صحيحة — تأكد إن الكيبورد إنجليزي وCaps Lock مقفول' });
 });
-app.get('/api/admin/logout', (req, res) => {
+app.get('/api/admin/logout', async (req, res) => {
   const token = req.headers['x-admin-token'] || (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
-  if (token) sessions.delete(token);
+  if (token) await dropSession(token);
   res.json({ ok: true });
 });
 
@@ -247,18 +313,18 @@ app.get('/api/orders', requireAdmin, (req, res) => {
   res.json({ ok: true, orders: [...db.orders].reverse() });
 });
 // Admin: update an order (status / revisions)
-app.post('/api/admin/orders/:id', requireAdmin, (req, res) => {
+app.post('/api/admin/orders/:id', requireAdmin, async (req, res) => {
   const id = parseInt(req.params.id, 10);
   const order = db.orders.find((o) => o.id === id);
   if (!order) return res.status(404).json({ ok: false, error: 'الطلب غير موجود' });
   const b = req.body || {};
   if (typeof b.status === 'string') order.status = b.status;
   if (Number.isInteger(b.revisions)) order.revisions = b.revisions;
-  saveDb();
+  try { await saveDb(); } catch (e) { return res.status(500).json({ ok: false, error: 'تعذر الحفظ — حاول تاني' }); }
   res.json({ ok: true, order });
 });
 // Admin: update settings (WhatsApp, rules, deposit, rounds, etc.)
-app.post('/api/admin/settings', requireAdmin, (req, res) => {
+app.post('/api/admin/settings', requireAdmin, async (req, res) => {
   const b = req.body || {};
   const s = db.settings;
   if (typeof b.whatsapp === 'string' && b.whatsapp.trim()) {
@@ -272,11 +338,11 @@ app.post('/api/admin/settings', requireAdmin, (req, res) => {
   if (typeof b.behance === 'string' && b.behance.trim()) s.behance = b.behance.trim();
   if (typeof b.storeName === 'string' && b.storeName.trim()) s.storeName = b.storeName.trim();
   if (typeof b.profileImage === 'string' && b.profileImage.trim()) s.profileImage = b.profileImage.trim();
-  saveDb();
+  try { await saveDb(); } catch (e) { return res.status(500).json({ ok: false, error: 'تعذر الحفظ — حاول تاني' }); }
   res.json({ ok: true, settings: s });
 });
 // Admin: update services and packages (merges by id; immediately reflected in GET /api/store)
-app.post('/api/admin/services', requireAdmin, (req, res) => {
+app.post('/api/admin/services', requireAdmin, async (req, res) => {
   const b = req.body || {};
   function newId(prefix) { return prefix + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   function mergeList(current, incoming, mapFn) {
@@ -342,11 +408,11 @@ app.post('/api/admin/services', requireAdmin, (req, res) => {
       views: Number(p.views) || 0,
     }));
   }
-  saveDb();
+  try { await saveDb(); } catch (e) { return res.status(500).json({ ok: false, error: 'تعذر الحفظ — حاول تاني' }); }
   res.json({ ok: true, services: db.services, packages: db.packages, projects: db.projects });
 });
 // Admin: change password (server-side, stored as salted hash only)
-app.post('/api/admin/change-password', requireAdmin, (req, res) => {
+app.post('/api/admin/change-password', requireAdmin, async (req, res) => {
   const b = req.body || {};
   if (!verifyPassword(b.oldPassword)) return res.status(401).json({ ok: false, error: 'كلمة السر الحالية غير صحيحة' });
   const next = normalizePassword(b.newPassword);
@@ -354,7 +420,7 @@ app.post('/api/admin/change-password', requireAdmin, (req, res) => {
   const salt = crypto.randomBytes(8).toString('hex');
   const hex = hashWithSalt(salt, next);
   db.settings.adminPasswordHash = `${salt}$${hex}`;
-  saveDb();
+  try { await saveDb(); } catch (e) { return res.status(500).json({ ok: false, error: 'تعذر الحفظ — حاول تاني' }); }
   res.json({ ok: true });
 });
 
@@ -362,5 +428,8 @@ app.post('/api/admin/change-password', requireAdmin, (req, res) => {
 app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'public', 'admin.html')));
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
 
-app.listen(PORT, () => console.log(`Ahmed El-Bradee store listening on port ${PORT}`));
+// Start only after the database is loaded, so no request ever sees empty defaults.
+initDb()
+  .then(() => app.listen(PORT, () => console.log(`Ahmed El-Bradee store listening on port ${PORT} (db: ${pool ? 'Postgres' : 'JSON file'})`)))
+  .catch((e) => { console.error('Failed to initialise database:', e.message); process.exit(1); });
 module.exports = app;
