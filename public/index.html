@@ -47,6 +47,10 @@ label{display:block;margin:10px 0 4px;font-weight:600} input,select,textarea{wid
 .success{background:#12351a;border:1px solid #2e7d32;border-radius:12px;padding:18px;margin:16px 0}
 .error{background:#3a1414;border:1px solid #a33;border-radius:10px;padding:12px;margin:10px 0}
 .behance-cta{background:linear-gradient(135deg,#17171a,#1d1808);border:1px solid var(--line);border-radius:16px;padding:28px;text-align:center;margin:20px 0}
+.swatch{width:110px;border-radius:10px;overflow:hidden;border:1px solid var(--border);text-align:center;font-size:12px;flex-shrink:0}
+.swatch .sw{height:56px}
+.swatch .sw-meta{padding:6px;background:#141414}
+.palette-box{background:#141414;border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0}
 .behance-cta .serif{font-size:26px;color:var(--gold2)}
 footer{border-top:1px solid var(--line);padding:24px 0 40px;text-align:center;color:var(--muted2)}
 .main-grid{display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:start}
@@ -144,7 +148,19 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;text-align:center;co
     <label>هدف المشروع</label><input name="goal">
     <label>الجمهور المستهدف</label><input name="audience">
     <h3>٤) الألوان والريفرانس</h3>
-    <label>الألوان المطلوبة</label><input name="colorsWanted" placeholder="مثال: ذهبي وأسود">
+    <div class="palette-box">
+      <b>🎨 جرّب باليت ألوان جاهزة</b>
+      <p class="muted">اختار اللون الأساسي، وهنقترح عليك باليت متناسقة بنِسَب الاستخدام: 60% أساسي، 30% ثانوي، 10% لون مميز — دوس على أي لون عشان تنسخ كوده.</p>
+      <label>اللون الأساسي</label>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <input type="color" id="baseColor" value="#c9a45c" style="width:64px;height:44px;padding:2px;cursor:pointer">
+        <b id="baseColorHex" dir="ltr">#c9a45c</b>
+        <button type="button" class="ghost" id="genPaletteBtn">اقترح الباليت 🎨</button>
+      </div>
+      <div id="paletteOut" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"></div>
+      <p><button type="button" id="usePaletteBtn" style="display:none">استخدام الباليت دي في الطلب ✓</button></p>
+    </div>
+    <label>الألوان المطلوبة</label><input name="colorsWanted" id="colorsWantedInput" placeholder="مثال: ذهبي وأسود">
     <label>ألوان تجنبها</label><input name="colorsAvoid">
     <label>روابط ريفرانس (لو متاح)</label><input name="referenceLinks" placeholder="روابط أمثلة تعجبك">
     <p class="muted">لو عندك صور ريفرانس، ابعتها واتساب بعد تأكيد الطلب.</p>
@@ -247,6 +263,59 @@ function renderCart(){
   if(cart.length){bar.style.display='flex'; document.getElementById('cartBarText').textContent='السلة: '+total.toLocaleString()+' جنيه — '+cart.reduce((a,i)=>a+i.qty,0)+' خدمة';} else bar.style.display='none';
 }
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+// ---------- color palette builder (60 / 30 / 10 rule) ----------
+function hexToHsl(hex){
+  hex=hex.replace('#','');
+  const r=parseInt(hex.slice(0,2),16)/255, g=parseInt(hex.slice(2,4),16)/255, b=parseInt(hex.slice(4,6),16)/255;
+  const max=Math.max(r,g,b), min=Math.min(r,g,b); let h=0, s=0; const l=(max+min)/2;
+  if(max!==min){const d=max-min; s=l>0.5?d/(2-max-min):d/(max+min);
+    if(max===r) h=(g-b)/d+(g<b?6:0); else if(max===g) h=(b-r)/d+2; else h=(r-g)/d+4; h*=60;}
+  return [Math.round(h), Math.round(s*100), Math.round(l*100)];
+}
+function hslToHex(h,s,l){
+  h=((h%360)+360)%360; s/=100; l/=100;
+  const c=(1-Math.abs(2*l-1))*s, x=c*(1-Math.abs((h/60)%2-1)), m=l-c/2;
+  let r=0,g=0,b=0;
+  if(h<60){r=c;g=x;} else if(h<120){r=x;g=c;} else if(h<180){g=c;b=x;} else if(h<240){g=x;b=c;} else if(h<300){r=x;b=c;} else {r=c;b=x;}
+  const to=v=>Math.round((v+m)*255).toString(16).padStart(2,'0');
+  return '#'+to(r)+to(g)+to(b);
+}
+let currentPalette=[];
+function buildPalette(baseHex){
+  const [h,s,l]=hexToHsl(baseHex);
+  const comp=(h+180)%360;
+  return [
+    {hex:baseHex, role:'الأساسي', pct:60},
+    {hex:hslToHex(h,Math.max(12,s-8),Math.min(88,l+20)), role:'الثانوي', pct:30},
+    {hex:hslToHex(comp,Math.min(92,s+12),Math.max(28,l-4)), role:'المميز', pct:10},
+    {hex:hslToHex(h,Math.min(18,s),94), role:'خلفية محايدة', pct:0},
+  ];
+}
+function renderPalette(){
+  const base=document.getElementById('baseColor').value;
+  document.getElementById('baseColorHex').textContent=base;
+  currentPalette=buildPalette(base);
+  document.getElementById('paletteOut').innerHTML=currentPalette.map((c,i)=>
+    '<div class="swatch" data-hex="'+c.hex+'" title="دوس عشان تنسخ '+c.hex+'"><div class="sw" style="background:'+c.hex+'"></div><div class="sw-meta"><b>'+c.role+'</b><br><span dir="ltr">'+c.hex+'</span>'+(c.pct?'<br>'+c.pct+'%':'')+'</div></div>'
+  ).join('');
+  document.getElementById('usePaletteBtn').style.display='inline-block';
+}
+document.getElementById('paletteOut').addEventListener('click',e=>{
+  const sw=e.target.closest('.swatch'); if(!sw) return;
+  const hex=sw.dataset.hex;
+  if(navigator.clipboard) navigator.clipboard.writeText(hex);
+  sw.querySelector('.sw-meta').innerHTML='<b>اتنسخ ✅</b><br><span dir="ltr">'+hex+'</span>';
+  setTimeout(renderPalette,1200);
+});
+document.getElementById('genPaletteBtn').onclick=renderPalette;
+document.getElementById('baseColor').addEventListener('input',renderPalette);
+document.getElementById('usePaletteBtn').onclick=()=>{
+  const txt=currentPalette.map(c=>c.role+' '+c.hex+(c.pct?' ('+c.pct+'%)':'')).join('، ');
+  document.getElementById('colorsWantedInput').value=txt;
+  document.getElementById('usePaletteBtn').textContent='✅ اتسجلت الباليت مع طلبك';
+  setTimeout(()=>document.getElementById('usePaletteBtn').textContent='استخدام الباليت دي في الطلب ✓',2000);
+};
+renderPalette();
 document.getElementById('langToggle').onclick=()=>{
   lang=lang==='ar'?'en':'ar';
   document.documentElement.lang=lang; document.documentElement.dir=lang==='ar'?'rtl':'ltr';

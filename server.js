@@ -33,7 +33,11 @@ const DATA_FILE = path.join(__dirname, 'data.json');
 const DEFAULT_ADMIN_HASH = 'a7f3c9e2b8d14f6a$a2e17e14686d7eefccf8b0f110dee165524dc00cee80eb76153f5edf56aaced5';
 
 app.use(express.json({ limit: '1mb' }));
-app.use(express.static(path.join(__dirname, 'public')));
+// HTML pages are never cached, so the admin panel (and the store) can never
+// show a stale copy after an update.
+app.use(express.static(path.join(__dirname, 'public'), {
+  setHeaders: (res, filePath) => { if (filePath.endsWith('.html')) res.setHeader('Cache-Control', 'no-store'); },
+}));
 
 // ---------- helpers ----------
 function normalizePassword(pw) {
