@@ -121,7 +121,7 @@ table{width:100%;border-collapse:collapse} th,td{border-bottom:1px solid var(--b
       <label>اسم الخدمة</label><input id="newSvcName" placeholder="مثال: تصميم بوستر">
       <label>السعر (جنيه)</label><input id="newSvcPrice" type="number" min="0" placeholder="500">
       <label>السعر قبل الخصم (اختياري — لو فاضي مفيش خصم)</label><input id="newSvcOld" type="number" min="0" placeholder="800">
-      <label>التصنيف</label><select id="newSvcCat"><option value="identity">هوية بصرية</option><option value="social">سوشيال ميديا</option><option value="print">مطبوعات</option><option value="digital">ديجيتال</option></select>
+      <label>التصنيف</label><select id="newSvcCat"><option value="graphic">تصميم جرافيك</option><option value="social-design">تصاميم سوشيال ميديا</option><option value="social-manage">إدارة سوشيال ميديا</option><option value="web">إنشاء المواقع</option></select>
       <label>وصف مختصر</label><input id="newSvcDesc" placeholder="وصف الخدمة للعميل">
       <label>رابط صورة المنتج (اختياري)</label><input id="newSvcImg" dir="ltr" placeholder="/assets/project-01.png أو رابط صورة">
       <label class="photodrop" data-photodrop="newSvcImg">📷 اسحب صورة هنا أو دوس لاختيارها من الجهاز<input type="file" accept="image/*"></label>
@@ -365,7 +365,7 @@ function wirePhotoDrops(scope){
     l.addEventListener('drop',e=>{const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]; if(f) applyFile(f);});
   });
 }
-const CAT_AR={identity:'هوية بصرية',social:'سوشيال ميديا',print:'مطبوعات',digital:'ديجيتال'};
+const CAT_AR={graphic:'تصميم جرافيك','social-design':'تصاميم سوشيال ميديا','social-manage':'إدارة سوشيال ميديا',web:'إنشاء المواقع'};
 function discText(price, old){const p=Number(price)||0,o=Number(old)||0; return o>p?'خصم '+(o-p).toLocaleString()+' جنيه':'';}
 function thumbHtml(img){return img?'<img class="svc-thumb" src="'+esc(img)+'" alt="">':'<div class="svc-thumb-ph">AE</div>';}
 function liveCardBadges(box){
@@ -391,7 +391,7 @@ function renderServicesEditor(){
     +'<div class="svc-main">'
     +'<input class="svc-name" data-k="name" data-i="'+i+'" value="'+esc(s.name)+'">'
     +(s.desc?'<div class="svc-desc">'+esc(s.desc)+'</div>':'')
-    +'<div class="svc-meta"><select data-k="category" data-i="'+i+'">'+['identity','social','print','digital'].map(c=>'<option value="'+c+'"'+(s.category===c?' selected':'')+'>'+CAT_AR[c]+'</option>').join('')+'</select></div>'
+    +'<div class="svc-meta"><select data-k="category" data-i="'+i+'">'+['graphic','social-design','social-manage','web'].map(c=>'<option value="'+c+'"'+(s.category===c?' selected':'')+'>'+CAT_AR[c]+'</option>').join('')+'</select></div>'
     +'<div class="svc-imglink"><input id="svcImg'+i+'" data-k="image" data-i="'+i+'" dir="ltr" placeholder="رابط صورة المنتج — مثال: /assets/project-01.png" value="'+esc(s.image||'')+'"></div>'
     +photoDropHtml('svcImg'+i)
     +'</div>'
