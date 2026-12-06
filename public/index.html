@@ -92,9 +92,9 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;text-align:center;co
 <section class="hero">
   <img class="profile-hero" id="heroAvatar" src="/assets/profile.jpg" alt="أحمد البرادعي">
   <span class="badge">● متاح لاستقبال مشاريع جديدة</span>
-  <h1 data-i18n="hero_h1">هوية بصرية <span class="gold-text">فاخرة</span><br>تخلي براندك يتشاف ومايتنسيش</h1>
-  <p class="tagline serif">PREMIUM • EFFECTIVE • UNFORGETTABLE</p>
-  <p class="muted">أنا أحمد البرادعي، جرافيك ديزاينر بخبرة <b>7 سنين</b> في تصميم اللوجوهات والهويات البصرية وحملات السوشيال ميديا. اطلب خدمتك من المتجر، وخلّي شغلك يطلع بالمستوى اللي يستاهله.</p>
+  <h1 id="heroTitle" data-i18n="hero_h1">هوية بصرية <span class="gold-text">فاخرة</span><br>تخلي براندك يتشاف ومايتنسيش</h1>
+  <p class="tagline serif" id="heroTagline">PREMIUM • EFFECTIVE • UNFORGETTABLE</p>
+  <p class="muted" id="heroIntro">أنا أحمد البرادعي، جرافيك ديزاينر بخبرة <b>7 سنين</b> في تصميم اللوجوهات والهويات البصرية وحملات السوشيال ميديا. اطلب خدمتك من المتجر، وخلّي شغلك يطلع بالمستوى اللي يستاهله.</p>
   <div class="stats">
     <div><b>7+</b><span>سنين خبرة</span></div>
     <div><b>12+</b><span>مشروع على Behance</span></div>
@@ -112,26 +112,26 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;text-align:center;co
 <div class="main-grid" id="mainGrid">
 <div>
 <section id="services">
-  <h2>خدمات التصميم <span class="gold-text">بأسعار واضحة</span></h2>
-  <p class="muted">اختار الخدمة، ضيفها للسلة، وكمّل طلبك هنا في نفس الصفحة — سلة، نموذج تفاصيل مشروع، دفع وتأكيد، من غير ما تخرج لأي مكان تاني. الأسعار بالجنيه المصري.</p>
+  <h2 id="servicesTitle">خدمات التصميم <span class="gold-text">بأسعار واضحة</span></h2>
+  <p class="muted" id="servicesIntro">اختار الخدمة، ضيفها للسلة، وكمّل طلبك هنا في نفس الصفحة — سلة، نموذج تفاصيل مشروع، دفع وتأكيد، من غير ما تخرج لأي مكان تاني. الأسعار بالجنيه المصري.</p>
   <div class="filters" id="filters"></div>
   <div class="grid" id="servicesGrid"></div>
 </section>
 
-<section id="packages"><h2>باقات جاهزة <span class="gold-text">توفر عليك</span></h2><div class="grid" id="packagesGrid"></div></section>
+<section id="packages"><h2 id="packagesTitle">باقات جاهزة <span class="gold-text">توفر عليك</span></h2><div class="grid" id="packagesGrid"></div></section>
 
-<section id="allwork"><h2>بعض من المشاريع <span class="gold-text">من البورتفوليو</span></h2><p class="muted">مشاريع حقيقية منشورة على حسابي — دوس على أي مشروع عشان تشوفه كامل على Behance.</p><div class="grid" id="projectsGrid"></div></section>
+<section id="allwork"><h2 id="projectsTitle">بعض من المشاريع <span class="gold-text">من البورتفوليو</span></h2><p class="muted" id="projectsIntro">مشاريع حقيقية منشورة على حسابي — دوس على أي مشروع عشان تشوفه كامل على Behance.</p><div class="grid" id="projectsGrid"></div></section>
 
 <div class="behance-cta">
   <div class="serif">BEHANCE</div>
-  <h3 style="margin:8px 0">شوف كل شغلي على Behance</h3>
-  <p class="muted">كل المشاريع منشورة بالتفاصيل والتقييمات على حسابي — احكم بنفسك قبل ما تطلب.</p>
+  <h3 id="behanceTitle" style="margin:8px 0">شوف كل شغلي على Behance</h3>
+  <p class="muted" id="behanceIntro">كل المشاريع منشورة بالتفاصيل والتقييمات على حسابي — احكم بنفسك قبل ما تطلب.</p>
   <p><a class="btn" id="behanceCtaLink" href="https://www.behance.net/ahmedelbradee" target="_blank" rel="noopener">افتح حسابي على Behance ↗</a></p>
   <p class="muted" style="font-size:13px" dir="ltr">behance.net/ahmedelbradee</p>
 </div>
 
 <section id="orderForm">
-  <h2>تفاصيل المشروع <span class="gold-text">والطلب</span></h2>
+  <h2 id="orderTitle">تفاصيل المشروع <span class="gold-text">والطلب</span></h2>
   <p class="muted">الحقول اللي عليها <span class="required">*</span> هي الضرورية بس، عشان نسهّل على العميل.</p>
   <form id="orderFormEl">
     <h3>١) بيانات العميل</h3>
@@ -179,7 +179,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;text-align:center;co
 <aside><div class="summary" id="cartSummary"><h3>ملخص الطلب</h3><div id="cartItems"><p class="muted">السلة فاضية — ضيف خدمات من فوق.</p></div><hr><p>الإجمالي التقديري: <b id="cartTotal">0 جنيه</b></p><p>العربون المطلوب لبدء الشغل (<span id="depositPct">50</span>%): <b id="cartDeposit">0 جنيه</b></p><p>الباقي قبل التسليم: <b id="cartRemaining">0 جنيه</b></p><p class="muted" id="whatsappNote"></p></div></aside>
 </div>
 
-<section><h2>من الطلب <span class="gold-text">للتسليم</span></h2><p class="muted">01 اختار وأكّد طلبك هنا • 02 نفهم البراند • 03 التصميم والتعديلات • 04 التسليم النهائي بملفات منظمة.</p></section>
+<section><h2 id="stepsTitle">من الطلب <span class="gold-text">للتسليم</span></h2><p class="muted" id="stepsIntro">01 اختار وأكّد طلبك هنا • 02 نفهم البراند • 03 التصميم والتعديلات • 04 التسليم النهائي بملفات منظمة.</p></section>
 </main>
 <footer>
   <div class="serif" style="color:var(--gold2);font-size:18px">AE • AHMED EL-BRADEE</div>
@@ -192,8 +192,30 @@ let STORE=null, cart=[], lang='ar';
 const I18N={
  en:{services:'Design services with clear prices',packages:'Ready packages to save you',work:'From my Behance portfolio',order:'Project details & order',confirm:'Confirm order on this page ✓'},
  ar:{services:'خدمات التصميم بأسعار واضحة',packages:'باقات جاهزة توفر عليك',work:'من البورتفوليو على Behance',order:'تفاصيل المشروع والطلب',confirm:'تأكيد الطلب في نفس الصفحة ✓'}};
+function goldLast(text, n){
+  const w=String(text||'').trim().split(/\s+/);
+  if(w.length<=n) return esc(w.join(' '));
+  return esc(w.slice(0,-n).join(' '))+' <span class="gold-text">'+esc(w.slice(-n).join(' '))+'</span>';
+}
+function heroHtml(t){
+  return String(t||'').split('\n').map(line=>esc(line.trim()).replace(/فاخرة/g,'<span class="gold-text">فاخرة</span>')).join('<br>');
+}
 async function loadStore(){
   const r=await fetch('/api/store',{cache:'no-store'}); STORE=await r.json();
+  const T=STORE.texts||{};
+  if(T.heroTitle) document.getElementById('heroTitle').innerHTML=heroHtml(T.heroTitle);
+  if(T.heroIntro) document.getElementById('heroIntro').textContent=T.heroIntro;
+  if(T.tagline) document.getElementById('heroTagline').textContent=T.tagline;
+  if(T.servicesTitle) document.getElementById('servicesTitle').innerHTML=goldLast(T.servicesTitle,2);
+  if(T.servicesIntro) document.getElementById('servicesIntro').textContent=T.servicesIntro;
+  if(T.packagesTitle) document.getElementById('packagesTitle').innerHTML=goldLast(T.packagesTitle,2);
+  if(T.projectsTitle) document.getElementById('projectsTitle').innerHTML=goldLast(T.projectsTitle,2);
+  if(T.projectsIntro) document.getElementById('projectsIntro').textContent=T.projectsIntro;
+  if(T.orderTitle) document.getElementById('orderTitle').innerHTML=goldLast(T.orderTitle,1);
+  if(T.stepsTitle) document.getElementById('stepsTitle').innerHTML=goldLast(T.stepsTitle,1);
+  if(T.stepsIntro) document.getElementById('stepsIntro').textContent=T.stepsIntro;
+  if(T.behanceTitle) document.getElementById('behanceTitle').textContent=T.behanceTitle;
+  if(T.behanceIntro) document.getElementById('behanceIntro').textContent=T.behanceIntro;
   document.getElementById('depositPct').textContent=STORE.depositPercent;
   document.getElementById('behanceLink').href=STORE.behance;
   document.getElementById('behanceNavLink').href=STORE.behance;

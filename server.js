@@ -78,6 +78,21 @@ function currentAdminHash() {
 }
 
 // ---------- default data ----------
+const DEFAULT_TEXTS = {
+  heroTitle: 'هوية بصرية فاخرة\nتخلي براندك يتشاف ومايتنسيش',
+  heroIntro: 'أنا أحمد البرادعي، جرافيك ديزاينر بخبرة 7 سنين في تصميم اللوجوهات والهويات البصرية وحملات السوشيال ميديا. اطلب خدمتك من المتجر، وخلّي شغلك يطلع بالمستوى اللي يستاهله.',
+  tagline: 'PREMIUM • EFFECTIVE • UNFORGETTABLE',
+  servicesTitle: 'خدمات التصميم بأسعار واضحة',
+  servicesIntro: 'اختار الخدمة، ضيفها للسلة، وكمّل طلبك هنا في نفس الصفحة — سلة، نموذج تفاصيل مشروع، دفع وتأكيد، من غير ما تخرج لأي مكان تاني. الأسعار بالجنيه المصري.',
+  packagesTitle: 'باقات جاهزة توفر عليك',
+  projectsTitle: 'بعض من المشاريع من البورتفوليو',
+  projectsIntro: 'مشاريع حقيقية منشورة على حسابي — دوس على أي مشروع عشان تشوفه كامل على Behance.',
+  orderTitle: 'تفاصيل المشروع والطلب',
+  stepsTitle: 'من الطلب للتسليم',
+  stepsIntro: '01 اختار وأكّد طلبك هنا • 02 نفهم البراند • 03 التصميم والتعديلات • 04 التسليم النهائي بملفات منظمة.',
+  behanceTitle: 'شوف كل شغلي على Behance',
+  behanceIntro: 'كل المشاريع منشورة بالتفاصيل والتقييمات على حسابي — احكم بنفسك قبل ما تطلب.',
+};
 const DEFAULT_SERVICES = [
   { id: 'logo-pro', name: 'تصميم لوجو احترافي', nameEn: 'Professional Logo Design', price: 2500, oldPrice: 3500, image: '/assets/project-01.png', category: 'identity', categoryEn: 'Brand Identity', desc: 'لوجو احترافي بمفاهيم متعددة وملفات جاهزة', descEn: 'Professional logo with multiple concepts and ready files' },
   { id: 'identity-full', name: 'هوية بصرية كاملة', nameEn: 'Full Visual Identity', price: 9900, oldPrice: 15000, image: '/assets/project-02.png', category: 'identity', categoryEn: 'Brand Identity', desc: 'هوية كاملة: لوجو، ألوان، خطوط، وملفات الطباعة والنشر', descEn: 'Complete identity: logo, colours, fonts, print and digital files' },
@@ -94,6 +109,9 @@ const DEFAULT_SERVICES = [
   { id: 'certificate', name: 'تصميم شهادة فاخرة', nameEn: 'Luxury Certificate Design', price: 700, image: '/assets/project-03.png', category: 'print', categoryEn: 'Print', desc: 'شهادة عربية فاخرة بتصميم مميز', descEn: 'Luxury Arabic certificate design' },
   { id: 'ui-website', name: 'تصميم واجهة موقع (رئيسية + 5 صفحات)', nameEn: 'Website UI Design (Home + 5 Pages)', price: 15000, oldPrice: 25000, image: '/assets/svc-ui.jpg', category: 'digital', categoryEn: 'Digital', desc: 'تصميم واجهة موقع كاملة وجاهزة للتنفيذ', descEn: 'Complete website UI, ready for development' },
   { id: 'motion-1min', name: 'موشن جرافيك دقيقة', nameEn: 'Motion Graphics (1 Minute)', price: 10000, oldPrice: 15000, image: '/assets/project-11.png', category: 'digital', categoryEn: 'Digital', desc: 'موشن جرافيك دقيقة بأسلوب احترافي', descEn: 'One-minute professional motion graphics' },
+  { id: 'website-build', name: 'إنشاء موقع إلكتروني', nameEn: 'Website Development', price: 12000, oldPrice: 18000, image: '/assets/svc-ui.jpg', category: 'digital', categoryEn: 'Digital', desc: 'موقع تعريفي للشركة (5–7 صفحات) بتصميم متجاوب وتهيئة SEO أساسية', descEn: 'Company website (5–7 pages), responsive design with basic SEO' },
+  { id: 'ads-management', name: 'إدارة حملات إعلانية ممولة', nameEn: 'Paid Ads Management', price: 3500, oldPrice: 5000, image: '/assets/project-11.png', category: 'social', categoryEn: 'Social Media', desc: 'إدارة حملة ممولة على فيسبوك وإنستجرام — رسوم الإدارة شهريًا، وميزانية الإعلان بتتدفع للمنصة مباشرة', descEn: 'Managed Facebook/Instagram ad campaign — monthly management fee, ad budget paid directly to the platform' },
+  { id: 'social-management', name: 'إدارة صفحات السوشيال ميديا', nameEn: 'Social Media Page Management', price: 4500, oldPrice: 6000, image: '/assets/project-12.png', category: 'social', categoryEn: 'Social Media', desc: 'إدارة صفحة شهريًا: محتوى وتصميمات ونشر ورد على الرسائل والتعليقات', descEn: 'Monthly page management: content, designs, posting, and replying to messages and comments' },
 ];
 const DEFAULT_PACKAGES = [
   { id: 'pkg-start', name: 'باقة الانطلاقة', nameEn: 'Launch Package', price: 2500, image: '/assets/project-12.png', unit: '10 بوستات', unitEn: '10 posts', features: ['10 تصاميم سوشيال ميديا بالمحتوى', 'تصميم مخصص على هوية البراند', 'مقاسات جاهزة للنشر على كل المنصات', 'تسليم منظم بملفات جاهزة'], featuresEn: ['10 social designs with content', 'Custom design on brand identity', 'Ready sizes for all platforms', 'Organised delivery with ready files'] },
@@ -132,6 +150,7 @@ function defaultDb() {
       depositPercent: 50,
       freeRounds: 3,
       extraPercent: 10,
+      texts: DEFAULT_TEXTS,
       adminPasswordHash: null,
     },
   };
@@ -147,7 +166,8 @@ if (process.env.DATABASE_URL) {
   } catch (e) { console.error('pg module not available, falling back to JSON file:', e.message); pool = null; }
 }
 function mergeIntoDefaults(raw) {
-  return { ...defaultDb(), ...raw, settings: { ...defaultDb().settings, ...((raw && raw.settings) || {}) } };
+  const r = raw || {};
+  return { ...defaultDb(), ...r, settings: { ...defaultDb().settings, ...(r.settings || {}), texts: { ...defaultDb().settings.texts, ...((r.settings && r.settings.texts) || {}) } } };
 }
 async function initDb() {
   if (pool) {
@@ -325,6 +345,7 @@ app.get('/api/store', (req, res) => {
     depositPercent: s.depositPercent,
     freeRounds: s.freeRounds,
     extraPercent: s.extraPercent,
+    texts: s.texts || {},
     services: db.services,
     packages: db.packages,
     projects: db.projects,
@@ -477,6 +498,12 @@ app.post('/api/admin/settings', requireAdmin, async (req, res) => {
   if (typeof b.behance === 'string' && b.behance.trim()) s.behance = b.behance.trim();
   if (typeof b.storeName === 'string' && b.storeName.trim()) s.storeName = b.storeName.trim();
   if (typeof b.profileImage === 'string' && b.profileImage.trim()) s.profileImage = b.profileImage.trim();
+  if (b.texts && typeof b.texts === 'object' && !Array.isArray(b.texts)) {
+    s.texts = s.texts || {};
+    Object.keys(DEFAULT_TEXTS).forEach((k) => {
+      if (typeof b.texts[k] === 'string') s.texts[k] = b.texts[k].slice(0, 500);
+    });
+  }
   try { await saveDb(); } catch (e) { return res.status(500).json({ ok: false, error: 'تعذر الحفظ — حاول تاني' }); }
   res.json({ ok: true, settings: s });
 });

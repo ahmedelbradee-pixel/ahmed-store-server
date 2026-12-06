@@ -104,6 +104,7 @@ table{width:100%;border-collapse:collapse} th,td{border-bottom:1px solid var(--b
     <button type="button" data-tab="packages">الباقات والعروض</button>
     <button type="button" data-tab="projects">المشاريع</button>
     <button type="button" data-tab="settings">الإعدادات</button>
+    <button type="button" data-tab="texts">النصوص</button>
     <button type="button" data-tab="password">تغيير كلمة السر</button>
     <button type="button" class="ghost" id="logoutBtn">تسجيل الخروج</button>
   </div>
@@ -162,6 +163,24 @@ table{width:100%;border-collapse:collapse} th,td{border-bottom:1px solid var(--b
     <p><button type="button" id="saveSettings">حفظ الإعدادات</button></p>
   </div>
 
+  <div id="tab-texts" class="card" style="display:none"><h2>نصوص المتجر</h2>
+    <p class="muted">عدّل الكلام الثابت اللي ظاهر في المتجر — العنوان اللي فوق، العناوين، والجمل التعريفية — دوس حفظ وهتتغير فوراً في المتجر. آخر كلمتين في كل عنوان بيظهروا بالدهبي تلقائيًا.</p>
+    <label>العنوان الرئيسي (سطرين — سطر في كل خانة)</label><textarea id="txtHeroTitle" rows="2"></textarea>
+    <label>الجملة اللي تحت العنوان الرئيسي</label><textarea id="txtHeroIntro" rows="3"></textarea>
+    <label>السطر الإنجليزي (PREMIUM...)</label><input id="txtTagline" dir="ltr">
+    <label>عنوان قسم الخدمات</label><input id="txtServicesTitle">
+    <label>جملة قسم الخدمات</label><textarea id="txtServicesIntro" rows="2"></textarea>
+    <label>عنوان قسم الباقات</label><input id="txtPackagesTitle">
+    <label>عنوان قسم المشاريع</label><input id="txtProjectsTitle">
+    <label>جملة قسم المشاريع</label><textarea id="txtProjectsIntro" rows="2"></textarea>
+    <label>عنوان قسم الطلب</label><input id="txtOrderTitle">
+    <label>عنوان قسم "من الطلب للتسليم"</label><input id="txtStepsTitle">
+    <label>جملة قسم "من الطلب للتسليم"</label><textarea id="txtStepsIntro" rows="2"></textarea>
+    <label>عنوان قسم Behance</label><input id="txtBehanceTitle">
+    <label>جملة قسم Behance</label><textarea id="txtBehanceIntro" rows="2"></textarea>
+    <p><button type="button" id="saveTexts">حفظ النصوص</button> <button type="button" class="ghost" id="resetTexts">استعادة النصوص الأصلية</button></p>
+  </div>
+
   <div id="tab-password" class="card" style="display:none"><h2>تغيير كلمة السر</h2>
     <label>كلمة السر الحالية</label><input id="oldPw" type="password" dir="ltr">
     <label>كلمة السر الجديدة</label><input id="newPw" type="password" dir="ltr">
@@ -192,7 +211,7 @@ document.getElementById('pw').addEventListener('keydown',e=>{if(e.key==='Enter')
 document.getElementById('logoutBtn').onclick=async()=>{try{await fetch('/api/admin/logout',{headers:{'x-admin-token':token}})}catch(e){} token=''; localStorage.removeItem('adminToken'); document.getElementById('panel').style.display='none'; document.getElementById('loginCard').style.display='block';};
 document.querySelectorAll('.tabs button[data-tab]').forEach(b=>{b.onclick=()=>{
   document.querySelectorAll('.tabs button[data-tab]').forEach(x=>x.classList.remove('active')); b.classList.add('active');
-  ['orders','services','packages','projects','settings','password'].forEach(t=>document.getElementById('tab-'+t).style.display=t===b.dataset.tab?'block':'none');
+  ['orders','services','packages','projects','settings','texts','password'].forEach(t=>document.getElementById('tab-'+t).style.display=t===b.dataset.tab?'block':'none');
   if(b.dataset.tab==='orders') loadOrders();
 };});
 async function openPanel(){
@@ -202,7 +221,8 @@ async function openPanel(){
     document.getElementById('setWhatsapp').value=store.whatsapp||'';
     document.getElementById('setDeposit').value=store.depositPercent; document.getElementById('setFree').value=store.freeRounds;
     document.getElementById('setExtra').value=store.extraPercent; document.getElementById('setBehance').value=store.behance||'';
-    document.getElementById('setProfileImage').value=store.profileImage||'';}
+    document.getElementById('setProfileImage').value=store.profileImage||'';
+    loadTextsIntoForm(store.texts||{});}
   loadOrders();
 }
 let allOrders=[]; let orderFilter='all';
@@ -501,6 +521,26 @@ document.getElementById('saveSettings').onclick=async()=>{
     profileImage:document.getElementById('setProfileImage').value})});
     showMsg('✅ اتحفظت الإعدادات.',true);
   }catch(e){showMsg(esc(e.message));}
+};
+const TEXT_FIELDS={heroTitle:'txtHeroTitle',heroIntro:'txtHeroIntro',tagline:'txtTagline',servicesTitle:'txtServicesTitle',servicesIntro:'txtServicesIntro',packagesTitle:'txtPackagesTitle',projectsTitle:'txtProjectsTitle',projectsIntro:'txtProjectsIntro',orderTitle:'txtOrderTitle',stepsTitle:'txtStepsTitle',stepsIntro:'txtStepsIntro',behanceTitle:'txtBehanceTitle',behanceIntro:'txtBehanceIntro'};
+const DEFAULT_TEXTS={heroTitle:'هوية بصرية فاخرة\nتخلي براندك يتشاف ومايتنسيش',heroIntro:'أنا أحمد البرادعي، جرافيك ديزاينر بخبرة 7 سنين في تصميم اللوجوهات والهويات البصرية وحملات السوشيال ميديا. اطلب خدمتك من المتجر، وخلّي شغلك يطلع بالمستوى اللي يستاهله.',tagline:'PREMIUM • EFFECTIVE • UNFORGETTABLE',servicesTitle:'خدمات التصميم بأسعار واضحة',servicesIntro:'اختار الخدمة، ضيفها للسلة، وكمّل طلبك هنا في نفس الصفحة — سلة، نموذج تفاصيل مشروع، دفع وتأكيد، من غير ما تخرج لأي مكان تاني. الأسعار بالجنيه المصري.',packagesTitle:'باقات جاهزة توفر عليك',projectsTitle:'بعض من المشاريع من البورتفوليو',projectsIntro:'مشاريع حقيقية منشورة على حسابي — دوس على أي مشروع عشان تشوفه كامل على Behance.',orderTitle:'تفاصيل المشروع والطلب',stepsTitle:'من الطلب للتسليم',stepsIntro:'01 اختار وأكّد طلبك هنا • 02 نفهم البراند • 03 التصميم والتعديلات • 04 التسليم النهائي بملفات منظمة.',behanceTitle:'شوف كل شغلي على Behance',behanceIntro:'كل المشاريع منشورة بالتفاصيل والتقييمات على حسابي — احكم بنفسك قبل ما تطلب.'};
+function loadTextsIntoForm(t){
+  const src=Object.assign({},DEFAULT_TEXTS,t||{});
+  Object.keys(TEXT_FIELDS).forEach(k=>{const el=document.getElementById(TEXT_FIELDS[k]); if(el) el.value=src[k]||'';});
+}
+function collectTexts(){
+  const out={};
+  Object.keys(TEXT_FIELDS).forEach(k=>{const el=document.getElementById(TEXT_FIELDS[k]); out[k]=el?el.value:'';});
+  return out;
+}
+document.getElementById('saveTexts').onclick=async()=>{
+  try{await api('/api/admin/settings',{method:'POST',body:JSON.stringify({texts:collectTexts()})});
+    showMsg('✅ اتحفظت النصوص — ظهرت في المتجر.',true);
+  }catch(e){showMsg(esc(e.message));}
+};
+document.getElementById('resetTexts').onclick=()=>{
+  loadTextsIntoForm(DEFAULT_TEXTS);
+  showMsg('رجّعت النصوص الأصلية في الخانات — دوس "حفظ النصوص" عشان تتطبق.',true);
 };
 document.getElementById('changePwBtn').onclick=async()=>{
   try{await api('/api/admin/change-password',{method:'POST',body:JSON.stringify({oldPassword:document.getElementById('oldPw').value,newPassword:document.getElementById('newPw').value})});
