@@ -183,13 +183,18 @@ async function saveDb() {
   try { fs.writeFileSync(DATA_FILE, JSON.stringify(db, null, 2), 'utf8'); } catch (e) { console.error('Failed to save data.json:', e.message); }
 }
 
-// ---------- WhatsApp notifications (Meta WhatsApp Business Cloud API) ----------
-// Configured ONLY via env vars (set in the Vercel dashboard, never in code):
-//   WHATSAPP_TOKEN            – permanent access token (Meta System User)
-//   WHATSAPP_PHONE_NUMBER_ID  – the sender phone-number ID from Meta
-//   WHATSAPP_TEMPLATE         – approved utility template name (default: order_notification)
-//   WHATSAPP_TO               – override recipient (default: the store WhatsApp number)
-// Without these, orders still save normally; notification is simply skipped
+// ---------- WhatsApp notifications ----------
+// Two providers, in order of preference (both configured ONLY via env vars
+// set in the Vercel dashboard, never in code):
+//   1) CallMeBot (free, no Facebook): CALLMEBOT_APIKEY (+ optional
+//      CALLMEBOT_PHONE, defaults to the store WhatsApp number). Get the
+//      key by sending "I allow callmebot to send me messages" to the
+//      CallMeBot bot number on WhatsApp (see callmebot.com — the bot
+//      number is hidden while the bot is full).
+//   2) Meta WhatsApp Business Cloud API: WHATSAPP_TOKEN,
+//      WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_TEMPLATE (default:
+//      order_notification), WHATSAPP_TO.
+// Without either, orders still save normally; notification is skipped
 // and the failure reason is recorded on the order (visible in the panel).
 const WHATSAPP_API_BASE = 'https://graph.facebook.com/v21.0';
 function orderSummaryText(o) {
@@ -203,7 +208,28 @@ function orderSummaryText(o) {
     o.deliveryDate ? `التسليم: ${o.deliveryDate}` : '',
   ].filter(Boolean).join('\n');
 }
-async function notifyOrderWhatsApp(order) {
+async function notifyViaCallMeBot(order) {
+  const apiKey = process.env.CALLMEBOT_APIKEY;
+  if (!apiKey) return { sent: false, reason: 'not_configured' };
+  const to = (process.env.CALLMEBOT_PHONE || db.settings.whatsappIntl || '').replace(/[^0-9]/g, '');
+  if (!to) return { sent: false, reason: 'no_recipient' };
+  const url = `https://api.callmebot.com/whatsapp.php?phone=${encodeURIComponent(to)}&text=${encodeURIComponent(orderSummaryText(order))}&apikey=${encodeURIComponent(apiKey)}`;
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 8000);
+    const res = await fetch(url, { signal: ctrl.signal });
+    clearTimeout(timer);
+    const text = await res.text();
+    if (!res.ok) return { sent: false, reason: `CallMeBot HTTP ${res.status}` };
+    // CallMeBot answers errors as HTML text (e.g. "APIKey is invalid.") and
+    // success as "Message queued...". Only "queued" means it was accepted.
+    if (!/queued/i.test(text)) return { sent: false, reason: text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200) || 'CallMeBot rejected the message' };
+    return { sent: true, id: null };
+  } catch (e) {
+    return { sent: false, reason: e.name === 'AbortError' ? 'CallMeBot timeout' : e.message };
+  }
+}
+async function notifyViaMeta(order) {
   const token = process.env.WHATSAPP_TOKEN;
   const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID;
   if (!token || !phoneNumberId) return { sent: false, reason: 'not_configured' };
@@ -236,6 +262,11 @@ async function notifyOrderWhatsApp(order) {
   } catch (e) {
     return { sent: false, reason: e.name === 'AbortError' ? 'WhatsApp API timeout' : e.message };
   }
+}
+// CallMeBot first (Ahmed's choice), Meta second.
+async function notifyOrderWhatsApp(order) {
+  if (process.env.CALLMEBOT_APIKEY) return notifyViaCallMeBot(order);
+  return notifyViaMeta(order);
 }
 
 // ---------- sessions ----------
@@ -379,11 +410,15 @@ app.get('/api/orders', requireAdmin, (req, res) => {
 });
 // Admin: WhatsApp notification status + test
 app.get('/api/admin/whatsapp', requireAdmin, (req, res) => {
+  const provider = process.env.CALLMEBOT_APIKEY
+    ? 'callmebot'
+    : (process.env.WHATSAPP_TOKEN && process.env.WHATSAPP_PHONE_NUMBER_ID ? 'meta' : 'none');
   res.json({
     ok: true,
-    configured: !!(process.env.WHATSAPP_TOKEN && process.env.WHATSAPP_PHONE_NUMBER_ID),
+    provider,
+    configured: provider !== 'none',
     template: process.env.WHATSAPP_TEMPLATE || 'order_notification',
-    to: process.env.WHATSAPP_TO || db.settings.whatsappIntl || '',
+    to: process.env.CALLMEBOT_PHONE || process.env.WHATSAPP_TO || db.settings.whatsappIntl || '',
   });
 });
 app.post('/api/admin/whatsapp-test', requireAdmin, async (req, res) => {
