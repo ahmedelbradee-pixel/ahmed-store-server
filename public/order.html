@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>إتمام الطلب — أحمد البرادعي | Ahmed El-Bradee</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Cinzel:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#c9a45c;--gold2:#e9cd8a;--gold3:#8a6d35;--bg:#0a0a0b;--bg2:#111113;--card:#17171a;--card2:#1e1e22;--text:#f4efe4;--muted:#b8b0a1;--muted2:#8f887c;--border:#2c2c2c;--line:rgba(201,164,92,.22)}
+*{box-sizing:border-box} body{margin:0;font-family:'Cairo','Almarai',system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.7}
+a{color:var(--gold2)} header{position:sticky;top:0;background:rgba(10,10,11,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);z-index:10}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.nav{display:flex;align-items:center;gap:14px;padding:12px 16px;flex-wrap:wrap}
+.brand{font-weight:800;display:flex;align-items:center;gap:12px;min-height:44px} .brand small{display:block;color:var(--gold);font-size:12px;letter-spacing:1px}
+.monogram{font-family:'Cinzel',serif;font-weight:700;font-size:20px;letter-spacing:.08em;color:var(--gold2);border:1px solid var(--gold);border-radius:10px;padding:4px 10px;background:linear-gradient(135deg,rgba(201,164,92,.18),rgba(201,164,92,.05))}
+.nav a.navlink{color:var(--text);text-decoration:none} .spacer{flex:1}
+button,.btn{background:linear-gradient(120deg,var(--gold3),var(--gold) 40%,var(--gold2) 60%,var(--gold));color:#111;border:0;padding:10px 18px;border-radius:10px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;font-family:inherit}
+button.ghost,.btn.ghost{background:transparent;color:var(--gold2);border:1px solid var(--gold)}
+.hero{padding:56px 16px 40px;text-align:center;background:radial-gradient(ellipse at center,#241c0a 0%,#0a0a0b 65%)}
+.hero h1{font-size:44px;line-height:1.3;margin:10px 0;font-weight:900} .gold-text{background:linear-gradient(120deg,var(--gold3),var(--gold) 35%,var(--gold2) 55%,var(--gold) 75%,var(--gold3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.serif{font-family:'Cinzel',serif;letter-spacing:.14em}
+.badge{display:inline-block;border:1px solid var(--gold);color:var(--gold2);padding:6px 14px;border-radius:999px;font-size:14px}
+.tagline{letter-spacing:3px;color:var(--gold);font-size:13px}
+.muted{color:var(--muted)} section{padding:28px 0}
+section h2{font-size:28px;margin:0 0 4px} section h2 .gold-text{background:linear-gradient(120deg,var(--gold3),var(--gold) 35%,var(--gold2) 55%,var(--gold) 75%,var(--gold3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;transition:border-color .2s}
+.card:hover{border-color:var(--gold)}
+.card h3{margin:0 0 6px} .price{background:linear-gradient(120deg,var(--gold),var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;font-size:20px}
+.old-price{color:var(--muted2);text-decoration:line-through;font-size:15px;margin-inline-start:8px}
+.discount-badge{display:inline-block;background:linear-gradient(120deg,var(--gold),var(--gold2));color:#111;font-weight:800;font-size:13px;border-radius:999px;padding:2px 10px;margin-inline-start:8px}
+.proj-img{width:100%;height:180px;object-fit:cover;border-radius:10px;display:block;margin-bottom:10px;background:#222}
+.profile-pic{width:48px;height:48px;border-radius:50%;object-fit:cover;object-position:center 18%;border:2px solid var(--gold);flex-shrink:0;box-shadow:0 0 0 3px rgba(201,164,92,.15)}
+.profile-hero{width:150px;height:150px;border-radius:50%;object-fit:cover;object-position:center 18%;border:3px solid var(--gold);box-shadow:0 0 0 6px rgba(201,164,92,.15);margin:6px auto 10px;display:block}
+.stats{display:flex;gap:22px;justify-content:center;flex-wrap:wrap;margin:18px 0}
+.stats b{font-size:24px;color:var(--gold2)} .stats span{display:block;font-size:13px;color:var(--muted)}
+.filters button{margin:4px} .filters button.active{background:var(--gold2);color:#111}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.step{flex:1;min-width:180px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px}
+.step.active{border-color:var(--gold)} .step.done{border-color:var(--gold2)}
+label{display:block;margin:10px 0 4px;font-weight:600} input,select,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid var(--border);background:#111;color:var(--text);font-family:inherit}
+.required{color:#ff8a8a} .rules{background:#1d1808;border:1px solid var(--gold);border-radius:10px;padding:14px;margin:14px 0}
+.summary{background:var(--card);border:1px solid var(--gold);border-radius:12px;padding:16px;position:sticky;top:80px}
+.cartbar{position:fixed;bottom:16px;inset-inline:16px;background:linear-gradient(120deg,var(--gold),var(--gold2));color:#111;border-radius:12px;padding:12px 16px;display:none;justify-content:space-between;align-items:center;z-index:20;font-weight:700}
+.success{background:#12351a;border:1px solid #2e7d32;border-radius:12px;padding:18px;margin:16px 0}
+.error{background:#3a1414;border:1px solid #a33;border-radius:10px;padding:12px;margin:10px 0}
+.behance-cta{background:linear-gradient(135deg,#17171a,#1d1808);border:1px solid var(--line);border-radius:16px;padding:28px;text-align:center;margin:20px 0}
+.swatch{width:110px;border-radius:10px;overflow:hidden;border:1px solid var(--border);text-align:center;font-size:12px;flex-shrink:0}
+.swatch .sw{height:56px}
+.swatch .sw-meta{padding:6px;background:#141414}
+.palette-box{background:#141414;border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0}
+.behance-cta .serif{font-size:26px;color:var(--gold2)}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;text-align:center;color:var(--muted2)}
+.main-grid{display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:start}
+@media(max-width:900px){.main-grid{grid-template-columns:1fr}.summary{position:static}}
+@media(max-width:720px){
+  .hero{padding:36px 12px 28px} .hero h1{font-size:30px}
+  section h2{font-size:22px}
+  .wrap{padding:0 14px}
+  .nav{gap:8px;padding:10px 12px}
+  .nav a.navlink{display:none}
+  .brand{font-size:15px;gap:8px} .brand small{display:none}
+  .monogram{font-size:16px;padding:3px 8px}
+  .profile-pic{width:40px;height:40px}
+  #cartBtn,#langToggle{padding:8px 12px}
+  .tagline{letter-spacing:1px;font-size:11px}
+  .profile-hero{width:120px;height:120px}
+  .stats{gap:14px} .stats b{font-size:20px}
+  .behance-cta{padding:20px 14px} .behance-cta .serif{font-size:20px}
+  .cartbar{padding:10px 12px;font-size:14px;gap:8px}
+  .cartbar button{padding:8px 12px;white-space:nowrap}
+  .proj-img{height:160px}
+  .step{min-width:140px}
+}
+</style>
+</head>
+<body>
+<header><div class="nav wrap">
+  <div class="brand"><span class="monogram">AE</span><img class="profile-pic" id="brandAvatar" src="/assets/profile.jpg" alt="أحمد البرادعي"><span>أحمد البرادعي<small>AHMED EL-BRADEE • GRAPHIC DESIGNER</small></span></div>
+  <div class="spacer"></div>
+  <a class="btn ghost" href="index.html">→ رجوع للخدمات</a>
+</div></header>
+
+<main class="wrap">
+<div class="steps" id="stepsBar">
+  <div class="step done" id="step1Box"><b>✓ ١ — السلة والخدمات</b><br><span class="muted">تم اختيار الخدمات</span></div>
+  <div class="step active" id="step2Box"><b>٢ — التفاصيل والأسعار</b><br><span class="muted">بياناتك وأسعار السلة</span></div>
+  <div class="step" id="step3Box"><b>٣ — الدفع والتأكيد</b><br><span class="muted">هنتواصل واتساب، والعربون بعد ما نتكلم</span></div>
+</div>
+
+<div id="emptyCartBox" class="error" style="display:none">
+  <h3 style="margin:0 0 6px">السلة فاضية</h3>
+  <p>لسه مضفتش أي خدمة للسلة — ارجع اختار الخدمات الأول.</p>
+  <p><a class="btn" href="index.html">تصفّح الخدمات ←</a></p>
+</div>
+
+<div class="main-grid" id="mainGrid">
+<div>
+<section id="orderForm">
+  <h2 id="orderTitle">تفاصيل المشروع <span class="gold-text">والطلب</span></h2>
+  <p class="muted">الحقول اللي عليها <span class="required">*</span> هي الضرورية بس، عشان نسهّل على العميل.</p>
+  <form id="orderFormEl">
+    <h3>١) بيانات العميل</h3>
+    <label>الاسم الكامل <span class="required">*</span></label><input name="clientName" required>
+    <label>رقم الهاتف <span class="required">*</span></label><input name="phone" required inputmode="tel" dir="ltr" style="text-align:right">
+    <label>واتساب (لو مختلف)</label><input name="whatsapp" inputmode="tel">
+    <label>الإيميل</label><input name="email" type="email">
+    <label>المدينة</label><input name="city">
+    <h3>٢) بيانات البراند</h3>
+    <label>اسم البراند</label><input name="brandName">
+    <label>نشاط البراند</label><input name="brandActivity" placeholder="مطعم، كافيه، تجميل، تعليم...">
+    <h3>٣) تفاصيل المشروع</h3>
+    <label>وصف المشروع <span class="required">*</span></label><textarea name="projectDesc" required minlength="3" rows="3" placeholder="سطر واحد يشرح اللي محتاجه"></textarea>
+    <label>هدف المشروع</label><input name="goal">
+    <label>الجمهور المستهدف</label><input name="audience">
+    <h3>٤) الألوان والريفرانس</h3>
+    <div class="palette-box">
+      <b>🎨 جرّب باليت ألوان جاهزة</b>
+      <p class="muted">اختار اللون الأساسي، وهنقترح عليك باليت متناسقة بنِسَب الاستخدام: 60% أساسي، 30% ثانوي، 10% لون مميز — دوس على أي لون عشان تنسخ كوده.</p>
+      <label>اللون الأساسي</label>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <input type="color" id="baseColor" value="#c9a45c" style="width:64px;height:44px;padding:2px;cursor:pointer">
+        <b id="baseColorHex" dir="ltr">#c9a45c</b>
+        <button type="button" class="ghost" id="genPaletteBtn">اقترح الباليت 🎨</button>
+      </div>
+      <div id="paletteOut" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"></div>
+      <p><button type="button" id="usePaletteBtn" style="display:none">استخدام الباليت دي في الطلب ✓</button></p>
+    </div>
+    <label>الألوان المطلوبة</label><input name="colorsWanted" id="colorsWantedInput" placeholder="مثال: ذهبي وأسود">
+    <label>ألوان تجنبها</label><input name="colorsAvoid">
+    <label>روابط ريفرانس (لو متاح)</label><input name="referenceLinks" placeholder="روابط أمثلة تعجبك">
+    <p class="muted">لو عندك صور ريفرانس، ابعتها واتساب بعد تأكيد الطلب.</p>
+    <h3>٥) التسليم</h3>
+    <label>ميعاد التسليم المطلوب</label><input name="deliveryDate" type="date">
+    <label>ملاحظات</label><textarea name="notes" rows="2"></textarea>
+    <div class="rules" id="rulesBox"></div>
+    <label><input type="checkbox" id="agreeRules" style="width:auto"> أوافق على قواعد الشغل <span class="required">*</span></label>
+    <div id="formError" class="error" style="display:none"></div>
+    <button type="submit" style="width:100%;font-size:18px">تأكيد الطلب ✓</button>
+  </form>
+  <div id="confirmBox" class="success" style="display:none"></div>
+</section>
+</div>
+
+<aside><div class="summary" id="cartSummary"><h3>ملخص الطلب</h3><div id="cartItems"><p class="muted">السلة فاضية — ضيف خدمات من فوق.</p></div><hr><p>الإجمالي التقديري: <b id="cartTotal">0 جنيه</b></p><p>العربون المطلوب لبدء الشغل (<span id="depositPct">50</span>%): <b id="cartDeposit">0 جنيه</b></p><p>الباقي قبل التسليم: <b id="cartRemaining">0 جنيه</b></p><p class="muted" id="whatsappNote"></p><p><a class="btn ghost" href="index.html">→ تعديل السلة</a></p></div></aside>
+</div>
+</main>
+<footer>
+  <div class="serif" style="color:var(--gold2);font-size:18px">AE • AHMED EL-BRADEE</div>
+  <p>أحمد البرادعي — جرافيك ديزاينر • 7 سنين خبرة</p>
+  <p><a href="https://www.behance.net/ahmedelbradee" target="_blank" rel="noopener">Behance: behance.net/ahmedelbradee</a></p>
+</footer>
+<script>
+let STORE=null, cart=[];
+function loadCart(){try{cart=JSON.parse(localStorage.getItem('ae-cart')||'[]')}catch(e){cart=[]}}
+function clearCart(){cart=[]; try{localStorage.removeItem('ae-cart')}catch(e){}}
+function goldLast(text, n){
+  const w=String(text||'').trim().split(/\s+/);
+  if(w.length<=n) return esc(w.join(' '));
+  return esc(w.slice(0,-n).join(' '))+' <span class="gold-text">'+esc(w.slice(-n).join(' '))+'</span>';
+}
+async function loadStore(){
+  const r=await fetch('/api/store',{cache:'no-store'}); STORE=await r.json();
+  const T=STORE.texts||{};
+  if(T.orderTitle) document.getElementById('orderTitle').innerHTML=goldLast(T.orderTitle,1);
+  document.getElementById('depositPct').textContent=STORE.depositPercent;
+  if(STORE.profileImage){document.getElementById('brandAvatar').src=STORE.profileImage;}
+  document.getElementById('whatsappNote').textContent='بعد التأكيد تقدر تبعت ملخص الطلب واتساب لأحمد على '+STORE.whatsapp;
+  document.getElementById('rulesBox').innerHTML='<b>قواعد الشغل:</b><br>• بعد ما تبعت الطلب، هتواصل معاك على واتساب، والعربون ('+STORE.depositPercent+'%) بيتدفع بعد ما نتكلم ونتفق على التفاصيل — مفيش دفع دلوقتي.<br>• الباقي قبل التسليم.<br>• ليك '+STORE.freeRounds+' جولات تعديلات مجانية، وبعدها '+STORE.extraPercent+'% من قيمة المشروع لكل جولة إضافية.';
+  renderCart();
+  if(!cart.length){
+    document.getElementById('emptyCartBox').style.display='block';
+    document.getElementById('mainGrid').style.display='none';
+  }
+}
+function cartTotal(){let tot=0; const by=new Map([...STORE.services,...STORE.packages].map(x=>[x.id,x])); cart.forEach(i=>{const f=by.get(i.id); if(f) tot+=f.price*i.qty}); return tot;}
+function renderCart(){
+  const by=new Map([...STORE.services,...STORE.packages].map(x=>[x.id,x]));
+  const box=document.getElementById('cartItems');
+  if(!cart.length){box.innerHTML='<p class="muted">السلة فاضية — ضيف خدمات من فوق.</p>'}
+  else box.innerHTML=cart.map(i=>{const f=by.get(i.id); return f?'<p>'+esc(f.name)+' × '+i.qty+' — '+(f.price*i.qty).toLocaleString()+' جنيه</p>':''}).join('');
+  const total=cartTotal(), dep=Math.round(total*STORE.depositPercent/100);
+  document.getElementById('cartTotal').textContent=total.toLocaleString()+' جنيه';
+  document.getElementById('cartDeposit').textContent=dep.toLocaleString()+' جنيه';
+  document.getElementById('cartRemaining').textContent=(total-dep).toLocaleString()+' جنيه';
+}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+// ---------- color palette builder (60 / 30 / 10 rule) ----------
+function hexToHsl(hex){
+  hex=hex.replace('#','');
+  const r=parseInt(hex.slice(0,2),16)/255, g=parseInt(hex.slice(2,4),16)/255, b=parseInt(hex.slice(4,6),16)/255;
+  const max=Math.max(r,g,b), min=Math.min(r,g,b); let h=0, s=0; const l=(max+min)/2;
+  if(max!==min){const d=max-min; s=l>0.5?d/(2-max-min):d/(max+min);
+    if(max===r) h=(g-b)/d+(g<b?6:0); else if(max===g) h=(b-r)/d+2; else h=(r-g)/d+4; h*=60;}
+  return [Math.round(h), Math.round(s*100), Math.round(l*100)];
+}
+function hslToHex(h,s,l){
+  h=((h%360)+360)%360; s/=100; l/=100;
+  const c=(1-Math.abs(2*l-1))*s, x=c*(1-Math.abs((h/60)%2-1)), m=l-c/2;
+  let r=0,g=0,b=0;
+  if(h<60){r=c;g=x;} else if(h<120){r=x;g=c;} else if(h<180){g=c;b=x;} else if(h<240){g=x;b=c;} else if(h<300){r=x;b=c;} else {r=c;b=x;}
+  const to=v=>Math.round((v+m)*255).toString(16).padStart(2,'0');
+  return '#'+to(r)+to(g)+to(b);
+}
+let currentPalette=[];
+function buildPalette(baseHex){
+  const [h,s,l]=hexToHsl(baseHex);
+  const comp=(h+180)%360;
+  return [
+    {hex:baseHex, role:'الأساسي', pct:60},
+    {hex:hslToHex(h,Math.max(12,s-8),Math.min(88,l+20)), role:'الثانوي', pct:30},
+    {hex:hslToHex(comp,Math.min(92,s+12),Math.max(28,l-4)), role:'المميز', pct:10},
+    {hex:hslToHex(h,Math.min(18,s),94), role:'خلفية محايدة', pct:0},
+  ];
+}
+function renderPalette(){
+  const base=document.getElementById('baseColor').value;
+  document.getElementById('baseColorHex').textContent=base;
+  currentPalette=buildPalette(base);
+  document.getElementById('paletteOut').innerHTML=currentPalette.map((c,i)=>
+    '<div class="swatch" data-hex="'+c.hex+'" title="دوس عشان تنسخ '+c.hex+'"><div class="sw" style="background:'+c.hex+'"></div><div class="sw-meta"><b>'+c.role+'</b><br><span dir="ltr">'+c.hex+'</span>'+(c.pct?'<br>'+c.pct+'%':'')+'</div></div>'
+  ).join('');
+  document.getElementById('usePaletteBtn').style.display='inline-block';
+}
+document.getElementById('paletteOut').addEventListener('click',e=>{
+  const sw=e.target.closest('.swatch'); if(!sw) return;
+  const hex=sw.dataset.hex;
+  if(navigator.clipboard) navigator.clipboard.writeText(hex);
+  sw.querySelector('.sw-meta').innerHTML='<b>اتنسخ ✅</b><br><span dir="ltr">'+hex+'</span>';
+  setTimeout(renderPalette,1200);
+});
+document.getElementById('genPaletteBtn').onclick=renderPalette;
+document.getElementById('baseColor').addEventListener('input',renderPalette);
+document.getElementById('usePaletteBtn').onclick=()=>{
+  const txt=currentPalette.map(c=>c.role+' '+c.hex+(c.pct?' ('+c.pct+'%)':'')).join('، ');
+  document.getElementById('colorsWantedInput').value=txt;
+  document.getElementById('usePaletteBtn').textContent='✅ اتسجلت الباليت مع طلبك';
+  setTimeout(()=>document.getElementById('usePaletteBtn').textContent='استخدام الباليت دي في الطلب ✓',2000);
+};
+renderPalette();
+document.getElementById('orderFormEl').addEventListener('submit',async(e)=>{
+  e.preventDefault();
+  const err=document.getElementById('formError'); err.style.display='none';
+  if(!cart.length){err.textContent='السلة فاضية — ارجع اختار خدمات الأول'; err.style.display='block'; return;}
+  if(!document.getElementById('agreeRules').checked){err.textContent='لازم توافق على قواعد الشغل قبل التأكيد'; err.style.display='block'; return;}
+  const fd=new FormData(e.target); const body={items:cart,agreeRules:true};
+  fd.forEach((v,k)=>body[k]=v);
+  try{
+    const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const j=await r.json();
+    if(!j.ok){err.textContent=j.error||'حصل خطأ، حاول تاني'; err.style.display='block'; return;}
+    const by=new Map([...STORE.services,...STORE.packages].map(x=>[x.id,x]));
+    const lines=cart.map(i=>{const f=by.get(i.id); return f?('• '+f.name+' × '+i.qty+' — '+(f.price*i.qty)+' جنيه'):''}).filter(Boolean).join('\n');
+    const msg='طلب جديد #'+j.orderNumber+'%0Aالاسم: '+encodeURIComponent(body.clientName||'')+'%0Aالهاتف: '+encodeURIComponent(body.phone||'')+'%0A'+encodeURIComponent(lines)+'%0Aالإجمالي: '+j.total+' جنيه%0Aالعربون: '+j.deposit+' جنيه%0Aوصف المشروع: '+encodeURIComponent(body.projectDesc||'');
+    const box=document.getElementById('confirmBox');
+    box.style.display='block';
+    box.innerHTML='<h3>✅ طلبك اتسجل برقم #'+j.orderNumber+'</h3><p>الإجمالي: <b>'+j.total.toLocaleString()+' جنيه</b> — العربون: <b>'+j.deposit.toLocaleString()+' جنيه</b> — الباقي: <b>'+(j.total-j.deposit).toLocaleString()+' جنيه</b></p><p>📱 هتواصل معاك على واتساب، والعربون بيتدفع بعد ما نتكلم ونتفق — مفيش دفع دلوقتي.</p><p><a class="btn" target="_blank" rel="noopener" href="https://wa.me/'+STORE.whatsappIntl+'?text='+msg+'">إرسال ملخص الطلب على واتساب</a> &nbsp; <a class="btn ghost" href="index.html">رجوع للمتجر</a></p>';
+    box.scrollIntoView({behavior:'smooth'}); clearCart(); renderCart(); e.target.reset();
+    document.getElementById('step3Box').classList.add('done');
+    document.getElementById('step2Box').classList.remove('active'); document.getElementById('step2Box').classList.add('done');
+  }catch(ex){err.textContent='تعذر الاتصال بالسيرفر — حاول تاني'; err.style.display='block';}
+});
+loadCart();
+loadStore();
+</script>
+</body>
+</html>
