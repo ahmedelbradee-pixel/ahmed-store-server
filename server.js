@@ -179,6 +179,61 @@ async function saveDb() {
   try { fs.writeFileSync(DATA_FILE, JSON.stringify(db, null, 2), 'utf8'); } catch (e) { console.error('Failed to save data.json:', e.message); }
 }
 
+// ---------- WhatsApp notifications (Meta WhatsApp Business Cloud API) ----------
+// Configured ONLY via env vars (set in the Vercel dashboard, never in code):
+//   WHATSAPP_TOKEN            – permanent access token (Meta System User)
+//   WHATSAPP_PHONE_NUMBER_ID  – the sender phone-number ID from Meta
+//   WHATSAPP_TEMPLATE         – approved utility template name (default: order_notification)
+//   WHATSAPP_TO               – override recipient (default: the store WhatsApp number)
+// Without these, orders still save normally; notification is simply skipped
+// and the failure reason is recorded on the order (visible in the panel).
+const WHATSAPP_API_BASE = 'https://graph.facebook.com/v21.0';
+function orderSummaryText(o) {
+  const items = (o.items || []).map((i) => `${i.name} × ${i.qty}`).join('، ');
+  return [
+    `طلب جديد #${o.orderNumber}`,
+    `العميل: ${o.clientName} — ${o.phone}`,
+    items ? `الخدمات: ${items}` : '',
+    `الإجمالي: ${Number(o.total || 0).toLocaleString()} جنيه (العربون: ${Number(o.deposit || 0).toLocaleString()} جنيه)`,
+    o.projectDesc ? `وصف المشروع: ${o.projectDesc}` : '',
+    o.deliveryDate ? `التسليم: ${o.deliveryDate}` : '',
+  ].filter(Boolean).join('\n');
+}
+async function notifyOrderWhatsApp(order) {
+  const token = process.env.WHATSAPP_TOKEN;
+  const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID;
+  if (!token || !phoneNumberId) return { sent: false, reason: 'not_configured' };
+  const to = (process.env.WHATSAPP_TO || db.settings.whatsappIntl || '').replace(/[^0-9]/g, '');
+  if (!to) return { sent: false, reason: 'no_recipient' };
+  const template = process.env.WHATSAPP_TEMPLATE || 'order_notification';
+  const body = {
+    messaging_product: 'whatsapp',
+    to,
+    type: 'template',
+    template: {
+      name: template,
+      language: { code: 'ar' },
+      components: [{ type: 'body', parameters: [{ type: 'text', text: orderSummaryText(order) }] }],
+    },
+  };
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 8000);
+    const res = await fetch(`${WHATSAPP_API_BASE}/${phoneNumberId}/messages`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: ctrl.signal,
+    });
+    clearTimeout(timer);
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) return { sent: false, reason: (j.error && j.error.message) || `WhatsApp API HTTP ${res.status}` };
+    return { sent: true, id: j.messages && j.messages[0] && j.messages[0].id };
+  } catch (e) {
+    return { sent: false, reason: e.name === 'AbortError' ? 'WhatsApp API timeout' : e.message };
+  }
+}
+
 // ---------- sessions ----------
 // In-memory cache, backed by the admin_sessions table in Postgres when
 // available — so a login stays valid even if the next request hits a
@@ -289,7 +344,13 @@ app.post('/api/orders', async (req, res) => {
   };
   db.orders.push(order);
   try { await saveDb(); } catch (e) { return res.status(500).json({ ok: false, error: 'تعذر حفظ الطلب — حاول تاني' }); }
-  res.json({ ok: true, id: order.id, orderNumber: order.orderNumber, total, deposit, remaining: order.remaining, notified: true });
+  // WhatsApp notification to Ahmed — never fails the order.
+  const notify = await notifyOrderWhatsApp(order);
+  order.notified = !!notify.sent;
+  order.notifiedAt = notify.sent ? new Date().toISOString() : null;
+  if (!notify.sent) order.notifyError = notify.reason;
+  try { await saveDb(); } catch (e) { console.error('Failed to save notification status:', e.message); }
+  res.json({ ok: true, id: order.id, orderNumber: order.orderNumber, total, deposit, remaining: order.remaining, notified: order.notified });
 });
 
 // Admin: login (server-side password check only)
@@ -311,6 +372,36 @@ app.get('/api/admin/logout', async (req, res) => {
 // Admin: list orders
 app.get('/api/orders', requireAdmin, (req, res) => {
   res.json({ ok: true, orders: [...db.orders].reverse() });
+});
+// Admin: WhatsApp notification status + test
+app.get('/api/admin/whatsapp', requireAdmin, (req, res) => {
+  res.json({
+    ok: true,
+    configured: !!(process.env.WHATSAPP_TOKEN && process.env.WHATSAPP_PHONE_NUMBER_ID),
+    template: process.env.WHATSAPP_TEMPLATE || 'order_notification',
+    to: process.env.WHATSAPP_TO || db.settings.whatsappIntl || '',
+  });
+});
+app.post('/api/admin/whatsapp-test', requireAdmin, async (req, res) => {
+  const testOrder = {
+    orderNumber: 'تجريبي', clientName: 'اختبار إشعار الواتساب', phone: db.settings.whatsapp || '',
+    items: [{ name: 'تصميم لوجو احترافي', qty: 1, price: 2500 }],
+    total: 2500, deposit: 1250, projectDesc: 'دي رسالة تجريبية من لوحة تحكم المتجر.', deliveryDate: '',
+  };
+  const r = await notifyOrderWhatsApp(testOrder);
+  res.json({ ok: r.sent, notified: r.sent, reason: r.reason || null });
+});
+// Admin: resend the WhatsApp notification for one order
+app.post('/api/admin/orders/:id/notify', requireAdmin, async (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  const order = db.orders.find((o) => o.id === id);
+  if (!order) return res.status(404).json({ ok: false, error: 'الطلب غير موجود' });
+  const r = await notifyOrderWhatsApp(order);
+  order.notified = !!r.sent;
+  order.notifiedAt = r.sent ? new Date().toISOString() : order.notifiedAt;
+  if (!r.sent) order.notifyError = r.reason; else delete order.notifyError;
+  try { await saveDb(); } catch (e) { return res.status(500).json({ ok: false, error: 'تعذر الحفظ — حاول تاني' }); }
+  res.json({ ok: true, notified: r.sent, reason: r.reason || null });
 });
 // Admin: update an order (status / revisions)
 app.post('/api/admin/orders/:id', requireAdmin, async (req, res) => {

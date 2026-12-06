@@ -32,6 +32,34 @@ and the same data file.
 Admin password is checked server-side against a salted SHA-256 hash.
 It is never stored in plaintext. The hash format is `salt$hex`.
 
+## WhatsApp order notifications (Meta WhatsApp Business Cloud API)
+
+Every new order is sent to Ahmed's WhatsApp automatically — once the
+integration below is connected. Without it, orders still save normally
+in the panel and the panel shows "WhatsApp: not sent yet" on the order.
+
+Setup (free, no card — Meta's WhatsApp Business Cloud API):
+1. On https://developers.facebook.com create an app, add the **WhatsApp**
+   product, and use the test phone number Meta gives you (or connect a
+   business number).
+2. Create a message template named **order_notification** (Utility
+   category, Arabic), with one body parameter `{{1}}` — the server sends
+   the whole order summary as that parameter. Wait for Meta to approve
+   the template.
+3. Create a **System User** with `whatsapp_business_messaging`
+   permission and generate a permanent access token.
+4. Add your test number as a recipient if you use Meta's test number.
+5. In Vercel → Project → Settings → Environment Variables (Production)
+   add:
+   - `WHATSAPP_TOKEN` — the permanent access token
+   - `WHATSAPP_PHONE_NUMBER_ID` — the sender phone-number ID
+   - `WHATSAPP_TEMPLATE` — `order_notification`
+   - `WHATSAPP_TO` — optional, defaults to the store WhatsApp number
+6. Redeploy. In the admin panel, Orders tab, use "ابعت رسالة تجريبية"
+   to confirm a test message reaches your WhatsApp. Each order card
+   shows whether its notification was sent, and has a "إعادة إرسال
+   واتساب لي" button to resend it.
+
 ## Database (real backend)
 
 When the `DATABASE_URL` environment variable is set (Postgres connection

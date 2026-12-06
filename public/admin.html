@@ -18,6 +18,26 @@ label{display:block;margin:10px 0 4px;font-weight:600} input,select,textarea{wid
 .muted{color:var(--muted)} .tabs{display:flex;gap:8px;flex-wrap:wrap} .tabs button.active{background:var(--gold2)}
 table{width:100%;border-collapse:collapse} th,td{border-bottom:1px solid var(--border);padding:8px;text-align:right;vertical-align:top}
 #ordersList{overflow-x:auto} #ordersList table{min-width:760px}
+.order-card{background:#141414;border:1px solid var(--border);border-radius:14px;padding:16px;margin:14px 0}
+.order-card.is-new{border-color:var(--gold)}
+.order-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.order-head h3{margin:0}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700}
+.badge-new{background:#3a2c05;color:#ffd76a} .badge-prog{background:#0e2a4a;color:#8ec9ff} .badge-done{background:#12351a;color:#7ee2a0} .badge-canc{background:#3a1414;color:#ff9a9a}
+.badge-wa{background:#12351a;color:#7ee2a0} .badge-wa-off{background:#2c2c2c;color:#b8b0a0}
+.od-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0}
+.od-box{background:#111;border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.od-box h4{margin:0 0 6px;color:var(--gold2);font-size:14px}
+.od-box p{margin:2px 0;font-size:14px;word-break:break-word}
+.od-items{width:100%;border-collapse:collapse;margin:8px 0} .od-items td{padding:6px 4px;border-bottom:1px solid var(--border)}
+.od-totals{display:flex;gap:18px;flex-wrap:wrap;font-weight:700;margin:10px 0}
+.od-totals b{color:var(--gold2)}
+.od-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.od-actions button{padding:8px 12px;font-size:14px}
+.filterbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.filterbar button{padding:6px 12px;font-size:14px} .filterbar button.active{background:var(--gold2)}
+.sumstrip{display:flex;gap:22px;flex-wrap:wrap;background:#111;border:1px solid var(--gold);border-radius:10px;padding:10px 14px;margin:10px 0}
+.sumstrip b{color:var(--gold2);font-size:18px;display:block}
 .row{display:grid;grid-template-columns:1fr 120px 90px;gap:8px;align-items:center;margin:6px 0}
 @media(max-width:720px){
   .wrap{padding:14px 12px}
@@ -63,7 +83,11 @@ table{width:100%;border-collapse:collapse} th,td{border-bottom:1px solid var(--b
   </div>
   <div id="msg"></div>
 
-  <div id="tab-orders" class="card"><h2>الطلبات</h2><div id="ordersList"><p class="muted">جارِ التحميل...</p></div></div>
+  <div id="tab-orders" class="card"><h2>الطلبات</h2>
+    <p class="muted" id="waStatus">جارِ التحقق من إشعارات الواتساب...</p>
+    <div id="orderSummary"></div>
+    <div class="filterbar" id="orderFilters"></div>
+    <div id="ordersList"><p class="muted">جارِ التحميل...</p></div></div>
 
   <div id="tab-services" class="card" style="display:none"><h2>الخدمات والمنتجات</h2><p class="muted">عدّل الاسم أو السعر أو السعر قبل الخصم أو رابط الصورة، واحذف أي خدمة، أو ضيف منتج جديد — دوس حفظ والتعديل بيظهر فوراً في المتجر الرئيسي.</p><div id="servicesList"></div>
     <div class="addbox"><h3>➕ إضافة منتج / خدمة جديدة</h3>
@@ -152,11 +176,104 @@ async function openPanel(){
     document.getElementById('setProfileImage').value=store.profileImage||'';}
   loadOrders();
 }
+let allOrders=[]; let orderFilter='all';
+function statusLabel(s){return {new:'🆕 جديدة',in_progress:'🔧 قيد التنفيذ',delivered:'✅ تم التسليم',cancelled:'❌ ملغاة'}[s]||s;}
+function statusBadge(s){return {new:'badge-new',in_progress:'badge-prog',delivered:'badge-done',cancelled:'badge-canc'}[s]||'badge-wa-off';}
+function fmtDate(iso){try{return new Date(iso).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'});}catch(e){return iso||'—';}}
+function waLink(phone,msg){return 'https://wa.me/'+encodeURIComponent(String(phone||'').replace(/^0/,'20'))+'?text='+encodeURIComponent(msg);}
+function orderText(o){
+  const items=(o.items||[]).map(i=>`• ${i.name} × ${i.qty} — ${(i.price*i.qty).toLocaleString()} جنيه`).join('\n');
+  return [`طلب #${o.orderNumber} — ${o.clientName}`,`الهاتف: ${o.phone}`,o.whatsapp&&o.whatsapp!==o.phone?`واتساب: ${o.whatsapp}`:'',o.email?`الإيميل: ${o.email}`:'',o.city?`المدينة: ${o.city}`:'',o.brandName?`البراند: ${o.brandName}${o.brandActivity?' ('+o.brandActivity+')':''}`:'',`وصف المشروع: ${o.projectDesc||'—'}`,o.goal?`الهدف: ${o.goal}`:'',o.audience?`الجمهور: ${o.audience}`:'',o.colorsWanted?`الألوان المطلوبة: ${o.colorsWanted}`:'',o.colorsAvoid?`ألوان يتجنبها: ${o.colorsAvoid}`:'',o.referenceLinks?`ريفرانس: ${o.referenceLinks}`:'',o.deliveryDate?`التسليم: ${o.deliveryDate}`:'',o.notes?`ملاحظات: ${o.notes}`:'',items,`الإجمالي: ${Number(o.total||0).toLocaleString()} جنيه — العربون: ${Number(o.deposit||0).toLocaleString()} جنيه — الباقي: ${Number(o.remaining||0).toLocaleString()} جنيه`].filter(Boolean).join('\n');
+}
+function orderCard(o){
+  const waBtn=o.notified
+    ? '<span class="badge badge-wa">📲 اتبعت واتساب ✅</span>'
+    : '<span class="badge badge-wa-off">📲 واتساب: '+(o.notifyError?'فشل — '+esc(o.notifyError):'لم يُرسل بعد')+'</span>';
+  const items=(o.items||[]).map(i=>'<tr><td>'+esc(i.name)+'</td><td>× '+i.qty+'</td><td>'+(i.price*i.qty).toLocaleString()+' جنيه</td></tr>').join('')||'<tr><td colspan="3" class="muted">بدون خدمات محددة</td></tr>';
+  const statusBtns=o.status==='new'
+    ? '<button type="button" data-act="status" data-id="'+o.id+'" data-st="in_progress">ابدأ التنفيذ 🔧</button>'
+    : o.status==='in_progress'
+    ? '<button type="button" data-act="status" data-id="'+o.id+'" data-st="delivered">تم التسليم ✅</button>'
+    : '';
+  const cancelBtn=(o.status==='new'||o.status==='in_progress')
+    ? '<button type="button" class="ghost" data-act="status" data-id="'+o.id+'" data-st="cancelled">إلغاء الطلب</button>' : '';
+  return '<article class="order-card'+(o.status==='new'?' is-new':'')+'">'
+    +'<div class="order-head"><h3>طلب #'+o.orderNumber+'</h3><span class="muted">'+fmtDate(o.createdAt)+'</span>'
+    +'<span><span class="badge '+statusBadge(o.status)+'">'+statusLabel(o.status)+'</span> '+waBtn+'</span></div>'
+    +'<div class="od-grid">'
+    +'<div class="od-box"><h4>👤 العميل</h4><p><b>'+esc(o.clientName)+'</b></p><p>📞 <span dir="ltr">'+esc(o.phone)+'</span></p>'
+    +(o.whatsapp&&o.whatsapp!==o.phone?'<p>💬 واتساب: <span dir="ltr">'+esc(o.whatsapp)+'</span></p>':'')
+    +(o.email?'<p>✉️ '+esc(o.email)+'</p>':'')+(o.city?'<p>📍 '+esc(o.city)+'</p>':'')+'</div>'
+    +'<div class="od-box"><h4>🏷️ البراند</h4><p>'+esc(o.brandName||'—')+'</p>'+(o.brandActivity?'<p class="muted">'+esc(o.brandActivity)+'</p>':'')+'</div>'
+    +'<div class="od-box"><h4>🎯 المشروع</h4><p>'+esc(o.projectDesc||'—')+'</p>'
+    +(o.goal?'<p>الهدف: '+esc(o.goal)+'</p>':'')+(o.audience?'<p>الجمهور: '+esc(o.audience)+'</p>':'')+'</div>'
+    +'<div class="od-box"><h4>🎨 الألوان والريفرانس</h4>'
+    +'<p>مطلوبة: '+esc(o.colorsWanted||'—')+'</p><p>تجنّب: '+esc(o.colorsAvoid||'—')+'</p>'
+    +(o.referenceLinks?'<p>🔗 <a href="'+esc(o.referenceLinks)+'" target="_blank" rel="noopener">ريفرانس</a></p>':'')
+    +'<p>📅 التسليم: '+esc(o.deliveryDate||'—')+'</p>'+(o.notes?'<p>📝 '+esc(o.notes)+'</p>':'')+'</div>'
+    +'</div>'
+    +'<table class="od-items">'+items+'</table>'
+    +'<div class="od-totals"><span>الإجمالي: <b>'+Number(o.total||0).toLocaleString()+' جنيه</b></span><span>العربون: <b>'+Number(o.deposit||0).toLocaleString()+' جنيه</b></span><span>الباقي قبل التسليم: <b>'+Number(o.remaining||0).toLocaleString()+' جنيه</b></span><span>جولات التعديل: <b>'+o.revisions+'</b></span></div>'
+    +'<div class="od-actions">'+statusBtns
+    +'<button type="button" data-act="rev" data-id="'+o.id+'" data-d="-1">تعديل −</button>'
+    +'<button type="button" data-act="rev" data-id="'+o.id+'" data-d="1">تعديل +</button>'
+    +'<a class="ghost" style="text-decoration:none" target="_blank" rel="noopener" href="'+waLink(o.phone,'أهلاً '+o.clientName+'، بخصوص طلبك #'+o.orderNumber+' من متجر أحمد البرادعي')+'"><button type="button" class="ghost">رد واتساب 💬</button></a>'
+    +'<button type="button" class="ghost" data-act="copy" data-id="'+o.id+'">نسخ الملخص 📋</button>'
+    +'<button type="button" class="ghost" data-act="notify" data-id="'+o.id+'">إعادة إرسال واتساب لي 📲</button>'
+    +cancelBtn+'</div></article>';
+}
+function renderOrders(){
+  const sum=document.getElementById('orderSummary');
+  const totalRev=allOrders.reduce((a,o)=>a+Number(o.total||0),0);
+  const newCount=allOrders.filter(o=>o.status==='new').length;
+  sum.innerHTML='<div class="sumstrip"><div><b>'+allOrders.length+'</b>إجمالي الطلبات</div><div><b>'+newCount+'</b>طلبات جديدة</div><div><b>'+totalRev.toLocaleString()+' جنيه</b>إجمالي قيمة الطلبات</div></div>';
+  const filters=[['all','الكل'],['new','جديدة'],['in_progress','قيد التنفيذ'],['delivered','تم التسليم'],['cancelled','ملغاة']];
+  document.getElementById('orderFilters').innerHTML=filters.map(([k,label])=>{
+    const n=k==='all'?allOrders.length:allOrders.filter(o=>o.status===k).length;
+    return '<button type="button" data-filter="'+k+'" class="'+(orderFilter===k?'active':'')+'">'+label+' ('+n+')</button>';
+  }).join('');
+  const list=document.getElementById('ordersList');
+  const shown=orderFilter==='all'?allOrders:allOrders.filter(o=>o.status===orderFilter);
+  if(!shown.length){list.innerHTML='<p class="muted">مفيش طلبات في التصنيف ده.</p>'; return;}
+  list.innerHTML=shown.map(orderCard).join('');
+}
+document.getElementById('orderFilters').addEventListener('click',e=>{
+  const b=e.target.closest('[data-filter]'); if(!b) return;
+  orderFilter=b.dataset.filter; renderOrders();
+});
+document.getElementById('ordersList').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]'); if(!b) return;
+  const id=Number(b.dataset.id); const o=allOrders.find(x=>x.id===id); if(!o) return;
+  try{
+    if(b.dataset.act==='status'){
+      await api('/api/admin/orders/'+id,{method:'POST',body:JSON.stringify({status:b.dataset.st})});
+      o.status=b.dataset.st; renderOrders(); showMsg('✅ اتحدثت حالة الطلب #'+o.orderNumber+' إلى "'+statusLabel(o.status)+'".',true);
+    }else if(b.dataset.act==='rev'){
+      const next=Math.max(0,(o.revisions||0)+Number(b.dataset.d));
+      await api('/api/admin/orders/'+id,{method:'POST',body:JSON.stringify({revisions:next})});
+      o.revisions=next; renderOrders();
+    }else if(b.dataset.act==='copy'){
+      await navigator.clipboard.writeText(orderText(o)); showMsg('✅ اتنسخ ملخص الطلب #'+o.orderNumber+'.',true);
+    }else if(b.dataset.act==='notify'){
+      const r=await api('/api/admin/orders/'+id+'/notify',{method:'POST',body:JSON.stringify({})});
+      if(r.notified){o.notified=true; delete o.notifyError; renderOrders(); showMsg('✅ اتبعت إشعار الواتساب للطلب #'+o.orderNumber+'.',true);}
+      else showMsg('❌ فشل إرسال الواتساب: '+esc(r.reason||'غير معروف')+' — تأكد إن إشعارات الواتساب مفعّلة.');
+    }
+  }catch(err){showMsg(esc(err.message));}
+});
+async function sendWaTest(){
+  try{const r=await api('/api/admin/whatsapp-test',{method:'POST',body:JSON.stringify({})});
+    showMsg(r.notified?'✅ اتبعتت رسالة تجريبية على واتساب — شوف موبايلك.':'❌ فشل الإرسال التجريبي: '+esc(r.reason||'غير معروف'),!!r.notified);
+  }catch(e){showMsg(esc(e.message));}
+}
 async function loadOrders(){
-  try{const j=await api('/api/orders'); const list=document.getElementById('ordersList');
-    if(!j.orders.length){list.innerHTML='<p class="muted">مفيش طلبات لسه.</p>'; return;}
-    list.innerHTML='<table><tr><th>#</th><th>العميل</th><th>الهاتف</th><th>الخدمات</th><th>الإجمالي</th><th>التسليم</th><th>الحالة</th><th>التعديلات</th><th></th></tr>'+
-    j.orders.map(o=>'<tr><td>#'+o.orderNumber+'</td><td>'+esc(o.clientName)+'</td><td dir="ltr">'+esc(o.phone)+'</td><td>'+o.items.map(i=>esc(i.name)+' × '+i.qty).join('<br>')+'</td><td>'+o.total.toLocaleString()+' جنيه</td><td>'+esc(o.deliveryDate||'—')+'</td><td>'+esc(o.status)+'</td><td>'+o.revisions+'</td><td><a target="_blank" rel="noopener" href="https://wa.me/'+encodeURIComponent(String(o.phone).replace(/^0/,'20'))+'?text='+encodeURIComponent('أهلاً '+o.clientName+'، بخصوص طلبك #'+o.orderNumber)+'">رد واتساب</a></td></tr>').join('')+'</table>';
+  try{const j=await api('/api/orders'); allOrders=j.orders||[]; renderOrders();
+    try{const w=await api('/api/admin/whatsapp'); const el=document.getElementById('waStatus');
+      el.innerHTML=w.configured
+        ? '📲 إشعارات الواتساب <b>مفعّلة</b> — كل طلب جديد بيتبعتلك على واتساب تلقائياً. <button type="button" class="ghost" id="waTestBtn" style="padding:4px 10px;font-size:13px">ابعت رسالة تجريبية</button>'
+        : '📲 إشعارات الواتساب <b>لسه مش مفعّلة</b> — الطلبات بتتحفظ هنا في اللوحة بس. فعّلها من إعدادات الواتساب (Meta WhatsApp API) عشان كل طلب جديد يوصلك واتساب تلقائياً.';
+      const tb=document.getElementById('waTestBtn'); if(tb) tb.onclick=sendWaTest;
+    }catch(e){}
   }catch(e){document.getElementById('ordersList').innerHTML='<div class="error">'+esc(e.message)+'</div>'; if(e.message.includes('غير مصرّح')){token=''; localStorage.removeItem('adminToken'); document.getElementById('panel').style.display='none'; document.getElementById('loginCard').style.display='block';}}
 }
 function renderServicesEditor(){
