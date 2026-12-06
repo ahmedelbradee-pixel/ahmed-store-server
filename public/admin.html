@@ -74,6 +74,10 @@ table{width:100%;border-collapse:collapse} th,td{border-bottom:1px solid var(--b
 .svc-pricebox input{font-weight:800;color:var(--gold2);font-size:16px;padding:8px 10px}
 .svc-pricebox input[data-k="oldPrice"]{font-weight:400;color:var(--muted);font-size:14px;text-decoration:line-through}
 .disc-badge{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:999px;background:#3a2c05;color:#ffd76a;font-size:12px;font-weight:700}
+.photodrop{display:flex;align-items:center;gap:8px;border:1px dashed var(--gold);border-radius:8px;padding:8px 10px;margin-top:8px;cursor:pointer;font-size:13px;color:var(--gold2);background:#111}
+.photodrop:hover{border-color:var(--gold2);background:#181818}
+.photodrop.drag{border-color:var(--gold2);background:#221d0e}
+.photodrop input{display:none}
 </style>
 </head>
 <body>
@@ -119,6 +123,7 @@ table{width:100%;border-collapse:collapse} th,td{border-bottom:1px solid var(--b
       <label>التصنيف</label><select id="newSvcCat"><option value="identity">هوية بصرية</option><option value="social">سوشيال ميديا</option><option value="print">مطبوعات</option><option value="digital">ديجيتال</option></select>
       <label>وصف مختصر</label><input id="newSvcDesc" placeholder="وصف الخدمة للعميل">
       <label>رابط صورة المنتج (اختياري)</label><input id="newSvcImg" dir="ltr" placeholder="/assets/project-01.png أو رابط صورة">
+      <label class="photodrop" data-photodrop="newSvcImg">📷 اسحب صورة هنا أو دوس لاختيارها من الجهاز<input type="file" accept="image/*"></label>
       <p><button type="button" id="addServiceBtn">إضافة الخدمة للقائمة</button></p>
     </div>
     <p><button type="button" id="saveServices">حفظ الخدمات</button></p></div>
@@ -131,6 +136,7 @@ table{width:100%;border-collapse:collapse} th,td{border-bottom:1px solid var(--b
       <label>الوحدة / المحتوى (مثال: 10 بوستات)</label><input id="newPkgUnit" placeholder="10 بوستات">
       <label>المميزات (سطر لكل ميزة)</label><textarea id="newPkgFeatures" rows="3" placeholder="10 تصاميم سوشيال ميديا&#10;تصميم مخصص على هوية البراند"></textarea>
       <label>رابط صورة العرض (اختياري)</label><input id="newPkgImg" dir="ltr" placeholder="/assets/project-12.png أو رابط صورة">
+      <label class="photodrop" data-photodrop="newPkgImg">📷 اسحب صورة هنا أو دوس لاختيارها من الجهاز<input type="file" accept="image/*"></label>
       <p><button type="button" id="addPackageBtn">إضافة الباقة للقائمة</button></p>
     </div>
     <p><button type="button" id="savePackages">حفظ الباقات</button></p></div>
@@ -151,6 +157,7 @@ table{width:100%;border-collapse:collapse} th,td{border-bottom:1px solid var(--b
     <label>نسبة الجولة الإضافية %</label><input id="setExtra" type="number" min="0">
     <label>رابط Behance</label><input id="setBehance" dir="ltr">
     <label>رابط صورة البروفايل</label><input id="setProfileImage" dir="ltr" placeholder="/assets/profile.jpg أو رابط صورة">
+    <label class="photodrop" data-photodrop="setProfileImage">📷 اسحب صورة هنا أو دوس لاختيارها من الجهاز<input type="file" accept="image/*"></label>
     <p class="muted">صورة البروفايل هي الصورة اللي ظاهرة في الهيدر وفي أول المتجر. حط رابط صورة (أو ارفع الصورة على GitHub في public/assets/ وحط مسارها هنا).</p>
     <p><button type="button" id="saveSettings">حفظ الإعدادات</button></p>
   </div>
@@ -303,6 +310,41 @@ async function loadOrders(){
     }catch(e){}
   }catch(e){document.getElementById('ordersList').innerHTML='<div class="error">'+esc(e.message)+'</div>'; if(e.message.includes('غير مصرّح')){token=''; localStorage.removeItem('adminToken'); document.getElementById('panel').style.display='none'; document.getElementById('loginCard').style.display='block';}}
 }
+function fileToDataURL(file, cb){
+  if(!file||!file.type.startsWith('image/')){showMsg('اختار ملف صورة (JPG أو PNG).'); return;}
+  if(file.size>5*1024*1024){showMsg('الصورة كبيرة — اختار صورة أقل من 5 ميجا.'); return;}
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const img=new Image();
+    img.onload=()=>{
+      const max=800; let w=img.width,h=img.height;
+      if(w>max||h>max){const r=Math.min(max/w,max/h); w=Math.round(w*r); h=Math.round(h*r);}
+      const c=document.createElement('canvas'); c.width=w; c.height=h;
+      c.getContext('2d').drawImage(img,0,0,w,h);
+      cb(c.toDataURL('image/jpeg',0.82));
+    };
+    img.onerror=()=>showMsg('مش قادر أقرا الصورة دي — جرب صورة تانية.');
+    img.src=e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+function photoDropHtml(targetId){
+  return '<label class="photodrop" data-photodrop="'+targetId+'">📷 اسحب صورة هنا أو دوس لاختيارها من الجهاز<input type="file" accept="image/*"></label>';
+}
+function wirePhotoDrops(scope){
+  (scope||document).querySelectorAll('[data-photodrop]').forEach(l=>{
+    const input=l.querySelector('input[type=file]');
+    const applyFile=f=>fileToDataURL(f,url=>{
+      const t=document.getElementById(l.dataset.photodrop);
+      if(t){t.value=url; t.dispatchEvent(new Event('input',{bubbles:true}));}
+      showMsg('✅ اتحطت الصورة — دوس "حفظ" عشان تظهر في المتجر.',true);
+    });
+    input.addEventListener('change',()=>{if(input.files.length){applyFile(input.files[0]); input.value='';}});
+    ['dragover','dragenter'].forEach(ev=>l.addEventListener(ev,e=>{e.preventDefault(); l.classList.add('drag');}));
+    ['dragleave','drop'].forEach(ev=>l.addEventListener(ev,e=>{e.preventDefault(); l.classList.remove('drag');}));
+    l.addEventListener('drop',e=>{const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]; if(f) applyFile(f);});
+  });
+}
 const CAT_AR={identity:'هوية بصرية',social:'سوشيال ميديا',print:'مطبوعات',digital:'ديجيتال'};
 function discText(price, old){const p=Number(price)||0,o=Number(old)||0; return o>p?'خصم '+(o-p).toLocaleString()+' جنيه':'';}
 function thumbHtml(img){return img?'<img class="svc-thumb" src="'+esc(img)+'" alt="">':'<div class="svc-thumb-ph">AE</div>';}
@@ -330,7 +372,8 @@ function renderServicesEditor(){
     +'<input class="svc-name" data-k="name" data-i="'+i+'" value="'+esc(s.name)+'">'
     +(s.desc?'<div class="svc-desc">'+esc(s.desc)+'</div>':'')
     +'<div class="svc-meta"><select data-k="category" data-i="'+i+'">'+['identity','social','print','digital'].map(c=>'<option value="'+c+'"'+(s.category===c?' selected':'')+'>'+CAT_AR[c]+'</option>').join('')+'</select></div>'
-    +'<div class="svc-imglink"><input data-k="image" data-i="'+i+'" dir="ltr" placeholder="رابط صورة المنتج — مثال: /assets/project-01.png" value="'+esc(s.image||'')+'"></div>'
+    +'<div class="svc-imglink"><input id="svcImg'+i+'" data-k="image" data-i="'+i+'" dir="ltr" placeholder="رابط صورة المنتج — مثال: /assets/project-01.png" value="'+esc(s.image||'')+'"></div>'
+    +photoDropHtml('svcImg'+i)
     +'</div>'
     +'<div class="svc-pricebox">'
     +'<label>السعر (جنيه)</label><input data-k="price" data-i="'+i+'" type="number" min="0" value="'+s.price+'">'
@@ -342,6 +385,7 @@ function renderServicesEditor(){
   });
   box.querySelectorAll('[data-del-svc]').forEach(b=>b.onclick=()=>{if(confirm('تحذف الخدمة دي من المتجر؟')){store.services.splice(Number(b.dataset.delSvc),1); renderServicesEditor();}});
   liveCardBadges(box);
+  wirePhotoDrops(box);
 }
 function renderPackagesEditor(){
   const box=document.getElementById('packagesList'); box.innerHTML='';
@@ -357,7 +401,8 @@ function renderPackagesEditor(){
     +'<input class="svc-name" data-k="name" data-i="'+i+'" value="'+esc(p.name)+'">'
     +'<div class="svc-desc">'+((p.features||[]).length?((p.features||[]).length+' مميزات'):'')+'</div>'
     +'<div class="svc-meta"><input data-k="unit" data-i="'+i+'" placeholder="الوحدة — مثال: 10 بوستات" value="'+esc(p.unit||'')+'"></div>'
-    +'<div class="svc-imglink"><input data-k="image" data-i="'+i+'" dir="ltr" placeholder="رابط صورة العرض — مثال: /assets/project-12.png" value="'+esc(p.image||'')+'"></div>'
+    +'<div class="svc-imglink"><input id="pkgImg'+i+'" data-k="image" data-i="'+i+'" dir="ltr" placeholder="رابط صورة العرض — مثال: /assets/project-12.png" value="'+esc(p.image||'')+'"></div>'
+    +photoDropHtml('pkgImg'+i)
     +'</div>'
     +'<div class="svc-pricebox">'
     +'<label>السعر (جنيه)</label><input data-k="price" data-i="'+i+'" type="number" min="0" value="'+p.price+'">'
@@ -369,6 +414,7 @@ function renderPackagesEditor(){
   });
   box.querySelectorAll('[data-del-pkg]').forEach(b=>b.onclick=()=>{if(confirm('تحذف الباقة دي من المتجر؟')){store.packages.splice(Number(b.dataset.delPkg),1); renderPackagesEditor();}});
   liveCardBadges(box);
+  wirePhotoDrops(box);
 }
 function renderProjectsEditor(){
   const box=document.getElementById('projectsList'); box.innerHTML='';
@@ -461,6 +507,8 @@ document.getElementById('changePwBtn').onclick=async()=>{
     showMsg('✅ اتغيرت كلمة السر.',true); document.getElementById('oldPw').value=''; document.getElementById('newPw').value='';
   }catch(e){showMsg(esc(e.message));}
 };
+// Wire the static photo-drop zones (settings + add forms).
+wirePhotoDrops(document);
 // If a token is already saved, try opening the panel directly.
 if(token){openPanel();}
 </script>

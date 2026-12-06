@@ -106,7 +106,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;text-align:center;co
 <div class="steps" id="stepsBar">
   <div class="step active" id="step1Box"><b>١ — السلة والخدمات</b><br><span class="muted">اختار الخدمات وضيفها للسلة</span></div>
   <div class="step" id="step2Box"><b>٢ — تفاصيل المشروع</b><br><span class="muted">بياناتك وبيانات المشروع</span></div>
-  <div class="step" id="step3Box"><b>٣ — الدفع والتأكيد</b><br><span class="muted">العربون والتأكيد في نفس الصفحة</span></div>
+  <div class="step" id="step3Box"><b>٣ — الدفع والتأكيد</b><br><span class="muted">هنتواصل واتساب، والعربون بعد ما نتكلم</span></div>
 </div>
 
 <div class="main-grid" id="mainGrid">
@@ -200,7 +200,7 @@ async function loadStore(){
   document.getElementById('behanceCtaLink').href=STORE.behance;
   if(STORE.profileImage){document.getElementById('brandAvatar').src=STORE.profileImage; document.getElementById('heroAvatar').src=STORE.profileImage;}
   document.getElementById('whatsappNote').textContent='بعد التأكيد تقدر تبعت ملخص الطلب واتساب لأحمد على '+STORE.whatsapp;
-  document.getElementById('rulesBox').innerHTML='<b>قواعد الشغل:</b><br>• عربون '+STORE.depositPercent+'% لبدء الشغل، والباقي قبل التسليم.<br>• ليك '+STORE.freeRounds+' جولات تعديلات مجانية، وبعدها '+STORE.extraPercent+'% من قيمة المشروع لكل جولة إضافية.';
+  document.getElementById('rulesBox').innerHTML='<b>قواعد الشغل:</b><br>• بعد ما تبعت الطلب، هتواصل معاك على واتساب، والعربون ('+STORE.depositPercent+'%) بيتدفع بعد ما نتكلم ونتفق على التفاصيل — مفيش دفع دلوقتي.<br>• الباقي قبل التسليم.<br>• ليك '+STORE.freeRounds+' جولات تعديلات مجانية، وبعدها '+STORE.extraPercent+'% من قيمة المشروع لكل جولة إضافية.';
   renderFilters(); renderServices('all'); renderPackages(); renderProjects(); renderCart();
 }
 function t(s,en){return lang==='en'?(en||s):s}
@@ -339,7 +339,7 @@ document.getElementById('orderFormEl').addEventListener('submit',async(e)=>{
     const msg='طلب جديد #'+j.orderNumber+'%0Aالاسم: '+encodeURIComponent(body.clientName||'')+'%0Aالهاتف: '+encodeURIComponent(body.phone||'')+'%0A'+encodeURIComponent(lines)+'%0Aالإجمالي: '+j.total+' جنيه%0Aالعربون: '+j.deposit+' جنيه%0Aوصف المشروع: '+encodeURIComponent(body.projectDesc||'');
     const box=document.getElementById('confirmBox');
     box.style.display='block';
-    box.innerHTML='<h3>✅ طلبك اتسجل برقم #'+j.orderNumber+'</h3><p>الإجمالي: <b>'+j.total.toLocaleString()+' جنيه</b> — العربون: <b>'+j.deposit.toLocaleString()+' جنيه</b> — الباقي: <b>'+(j.total-j.deposit).toLocaleString()+' جنيه</b></p><p>هنراجع طلبك ونرد عليك على واتساب.</p><p><a class="btn" target="_blank" rel="noopener" href="https://wa.me/'+STORE.whatsappIntl+'?text='+msg+'">إرسال ملخص الطلب على واتساب</a></p>';
+    box.innerHTML='<h3>✅ طلبك اتسجل برقم #'+j.orderNumber+'</h3><p>الإجمالي: <b>'+j.total.toLocaleString()+' جنيه</b> — العربون: <b>'+j.deposit.toLocaleString()+' جنيه</b> — الباقي: <b>'+(j.total-j.deposit).toLocaleString()+' جنيه</b></p><p>📱 هتواصل معاك على واتساب، والعربون بيتدفع بعد ما نتكلم ونتفق — مفيش دفع دلوقتي.</p><p><a class="btn" target="_blank" rel="noopener" href="https://wa.me/'+STORE.whatsappIntl+'?text='+msg+'">إرسال ملخص الطلب على واتساب</a></p>';
     box.scrollIntoView({behavior:'smooth'}); cart=[]; renderCart(); e.target.reset();
     document.getElementById('step3Box').classList.add('done');
   }catch(ex){err.textContent='تعذر الاتصال بالسيرفر — حاول تاني'; err.style.display='block';}
