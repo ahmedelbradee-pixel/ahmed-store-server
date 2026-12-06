@@ -489,6 +489,26 @@ app.delete('/api/admin/orders/:id', requireAdmin, async (req, res) => {
   try { await saveDb(); } catch (e) { return res.status(500).json({ ok: false, error: 'تعذر الحفظ — حاول تاني' }); }
   res.json({ ok: true, deleted: id });
 });
+// Admin: delete one service / package. The panel's delete button calls these directly.
+// Saving services/packages now merges instead of replacing the whole catalog,
+// so a save from a panel that was opened earlier can no longer wipe items
+// or revert prices that changed after the panel loaded.
+app.delete('/api/admin/services/:id', requireAdmin, async (req, res) => {
+  const id = req.params.id;
+  const idx = db.services.findIndex((s) => s.id === id);
+  if (idx === -1) return res.status(404).json({ ok: false, error: 'الخدمة غير موجودة' });
+  db.services.splice(idx, 1);
+  try { await saveDb(); } catch (e) { return res.status(500).json({ ok: false, error: 'تعذر الحفظ — حاول تاني' }); }
+  res.json({ ok: true, deleted: id });
+});
+app.delete('/api/admin/packages/:id', requireAdmin, async (req, res) => {
+  const id = req.params.id;
+  const idx = db.packages.findIndex((p) => p.id === id);
+  if (idx === -1) return res.status(404).json({ ok: false, error: 'الباقة غير موجودة' });
+  db.packages.splice(idx, 1);
+  try { await saveDb(); } catch (e) { return res.status(500).json({ ok: false, error: 'تعذر الحفظ — حاول تاني' }); }
+  res.json({ ok: true, deleted: id });
+});
 // Admin: update settings (WhatsApp, rules, deposit, rounds, etc.)
 app.post('/api/admin/settings', requireAdmin, async (req, res) => {
   const b = req.body || {};

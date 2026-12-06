@@ -403,7 +403,7 @@ function renderServicesEditor(){
     +'<button type="button" class="del" data-del-svc="'+i+'" title="حذف الخدمة">✕</button>';
     box.appendChild(card);
   });
-  box.querySelectorAll('[data-del-svc]').forEach(b=>b.onclick=()=>{if(confirm('تحذف الخدمة دي من المتجر؟')){store.services.splice(Number(b.dataset.delSvc),1); renderServicesEditor();}});
+  box.querySelectorAll('[data-del-svc]').forEach(b=>b.onclick=async()=>{if(!confirm('تحذف الخدمة دي من المتجر؟'))return; const i=Number(b.dataset.delSvc); const id=store.services[i]&&store.services[i].id; try{if(id) await api('/api/admin/services/'+encodeURIComponent(id),{method:'DELETE'}); store.services.splice(i,1); renderServicesEditor(); showMsg('✅ اتحذفت الخدمة.',true);}catch(e){showMsg(esc(e.message));}});
   liveCardBadges(box);
   wirePhotoDrops(box);
 }
@@ -432,7 +432,7 @@ function renderPackagesEditor(){
     +'<button type="button" class="del" data-del-pkg="'+i+'" title="حذف الباقة">✕</button>';
     box.appendChild(card);
   });
-  box.querySelectorAll('[data-del-pkg]').forEach(b=>b.onclick=()=>{if(confirm('تحذف الباقة دي من المتجر؟')){store.packages.splice(Number(b.dataset.delPkg),1); renderPackagesEditor();}});
+  box.querySelectorAll('[data-del-pkg]').forEach(b=>b.onclick=async()=>{if(!confirm('تحذف الباقة دي من المتجر؟'))return; const i=Number(b.dataset.delPkg); const id=store.packages[i]&&store.packages[i].id; try{if(id) await api('/api/admin/packages/'+encodeURIComponent(id),{method:'DELETE'}); store.packages.splice(i,1); renderPackagesEditor(); showMsg('✅ اتحذفت الباقة.',true);}catch(e){showMsg(esc(e.message));}});
   liveCardBadges(box);
   wirePhotoDrops(box);
 }
@@ -503,12 +503,18 @@ document.getElementById('saveProjects').onclick=async()=>{
 };
 document.getElementById('saveServices').onclick=async()=>{
   try{const services=collectList(document.getElementById('servicesList'), store.services);
-    await api('/api/admin/services',{method:'POST',body:JSON.stringify({services, replaceServices:true})}); showMsg('✅ اتحفظت الخدمات — المتجر الرئيسي اتحدث فوراً.',true); store.services=services;
+    const j=await api('/api/admin/services',{method:'POST',body:JSON.stringify({services, replaceServices:false})});
+    if(j.services) store.services=j.services;
+    renderServicesEditor();
+    showMsg('✅ اتحفظت الخدمات — المتجر الرئيسي اتحدث فوراً.',true);
   }catch(e){showMsg(esc(e.message));}
 };
 document.getElementById('savePackages').onclick=async()=>{
   try{const packages=collectList(document.getElementById('packagesList'), store.packages);
-    await api('/api/admin/services',{method:'POST',body:JSON.stringify({packages, replacePackages:true})}); showMsg('✅ اتحفظت الباقات — المتجر الرئيسي اتحدث فوراً.',true); store.packages=packages;
+    const j=await api('/api/admin/services',{method:'POST',body:JSON.stringify({packages, replacePackages:false})});
+    if(j.packages) store.packages=j.packages;
+    renderPackagesEditor();
+    showMsg('✅ اتحفظت الباقات — المتجر الرئيسي اتحدث فوراً.',true);
   }catch(e){showMsg(esc(e.message));}
 };
 document.getElementById('saveSettings').onclick=async()=>{
