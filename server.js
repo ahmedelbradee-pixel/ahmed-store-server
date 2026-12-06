@@ -453,6 +453,15 @@ app.post('/api/admin/orders/:id', requireAdmin, async (req, res) => {
   try { await saveDb(); } catch (e) { return res.status(500).json({ ok: false, error: 'تعذر الحفظ — حاول تاني' }); }
   res.json({ ok: true, order });
 });
+// Admin: delete an order permanently (only the owner, from the panel)
+app.delete('/api/admin/orders/:id', requireAdmin, async (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  const idx = db.orders.findIndex((o) => o.id === id);
+  if (idx === -1) return res.status(404).json({ ok: false, error: 'الطلب غير موجود' });
+  db.orders.splice(idx, 1);
+  try { await saveDb(); } catch (e) { return res.status(500).json({ ok: false, error: 'تعذر الحفظ — حاول تاني' }); }
+  res.json({ ok: true, deleted: id });
+});
 // Admin: update settings (WhatsApp, rules, deposit, rounds, etc.)
 app.post('/api/admin/settings', requireAdmin, async (req, res) => {
   const b = req.body || {};

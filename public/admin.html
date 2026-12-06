@@ -220,6 +220,7 @@ function orderCard(o){
     +'<a class="ghost" style="text-decoration:none" target="_blank" rel="noopener" href="'+waLink(o.phone,'أهلاً '+o.clientName+'، بخصوص طلبك #'+o.orderNumber+' من متجر أحمد البرادعي')+'"><button type="button" class="ghost">رد واتساب 💬</button></a>'
     +'<button type="button" class="ghost" data-act="copy" data-id="'+o.id+'">نسخ الملخص 📋</button>'
     +'<button type="button" class="ghost" data-act="notify" data-id="'+o.id+'">إعادة إرسال واتساب لي 📲</button>'
+    +'<button type="button" class="del" data-act="del" data-id="'+o.id+'">مسح الطلب 🗑</button>'
     +cancelBtn+'</div></article>';
 }
 function renderOrders(){
@@ -258,6 +259,10 @@ document.getElementById('ordersList').addEventListener('click',async e=>{
       const r=await api('/api/admin/orders/'+id+'/notify',{method:'POST',body:JSON.stringify({})});
       if(r.notified){o.notified=true; delete o.notifyError; renderOrders(); showMsg('✅ اتبعت إشعار الواتساب للطلب #'+o.orderNumber+'.',true);}
       else showMsg('❌ فشل إرسال الواتساب: '+esc(r.reason||'غير معروف')+' — تأكد إن إشعارات الواتساب مفعّلة.');
+    }else if(b.dataset.act==='del'){
+      if(!confirm('هتمسح الطلب #'+o.orderNumber+' نهائيًا؟ مش هينفع يرجع.')) return;
+      await api('/api/admin/orders/'+id,{method:'DELETE'});
+      allOrders=allOrders.filter(x=>x.id!==id); renderOrders(); showMsg('✅ اتمسح الطلب #'+o.orderNumber+' نهائيًا.',true);
     }
   }catch(err){showMsg(esc(err.message));}
 });
