@@ -236,6 +236,8 @@ document.querySelectorAll('.tabs button[data-tab]').forEach(b=>{b.onclick=()=>{
 async function openPanel(){
   document.getElementById('loginCard').style.display='none'; document.getElementById('panel').style.display='block';
   try{store=await (await fetch('/api/store',{cache:'no-store'})).json();}catch(e){}
+  if(!store){ try{ await new Promise(r=>setTimeout(r,2000)); store=await (await fetch('/api/store',{cache:'no-store'})).json(); }catch(e){} }
+  if(!store){ showMsg('❌ تعذر تحميل بيانات المتجر — النت أو السيرفر كان نايم لحظتها. دوس <b>تحديث للصفحة</b> من المتصفح وهتظهر القوائم.'); }
   if(store){renderServicesEditor(); renderPackagesEditor(); renderProjectsEditor();
     document.getElementById('setWhatsapp').value=store.whatsapp||'';
     document.getElementById('setDeposit').value=store.depositPercent; document.getElementById('setFree').value=store.freeRounds;
