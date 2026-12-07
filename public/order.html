@@ -87,7 +87,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;text-align:center;co
 <div class="steps" id="stepsBar">
   <div class="step done" id="step1Box"><b>✓ ١ — السلة والخدمات</b><br><span class="muted">تم اختيار الخدمات</span></div>
   <div class="step active" id="step2Box"><b>٢ — التفاصيل والأسعار</b><br><span class="muted">بياناتك وأسعار السلة</span></div>
-  <div class="step" id="step3Box"><b>٣ — الدفع والتأكيد</b><br><span class="muted">هنتواصل واتساب، والعربون بعد ما نتكلم</span></div>
+  <div class="step" id="step3Box"><b>٣ — تأكيد الطلب والعربون عبر واتساب</b><br><span class="muted">أكد طلبك هنا، وبعدها هننسّق دفع العربون معاك على واتساب. الشغل بيبدأ بعد دفع 50% من الإجمالي.</span></div>
 </div>
 
 <div id="emptyCartBox" class="error" style="display:none">
@@ -138,7 +138,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;text-align:center;co
     <div class="rules" id="rulesBox"></div>
     <label><input type="checkbox" id="agreeRules" style="width:auto"> أوافق على قواعد الشغل <span class="required">*</span></label>
     <div id="formError" class="error" style="display:none"></div>
-    <button type="submit" style="width:100%;font-size:18px">تأكيد الطلب ✓</button>
+    <button type="submit" style="width:100%;font-size:18px">أكد الطلب</button>
   </form>
   <div id="confirmBox" class="success" style="display:none"></div>
 </section>
@@ -167,7 +167,7 @@ async function loadStore(){
   if(T.orderTitle) document.getElementById('orderTitle').innerHTML=goldLast(T.orderTitle,1);
   document.getElementById('depositPct').textContent=STORE.depositPercent;
   if(STORE.profileImage){document.getElementById('brandAvatar').src=STORE.profileImage;}
-  document.getElementById('whatsappNote').textContent='بعد التأكيد تقدر تبعت ملخص الطلب واتساب لأحمد على '+STORE.whatsapp;
+  document.getElementById('whatsappNote').textContent='هيوصلك ملخص الطلب على واتساب مع طريقة دفع العربون.';
   document.getElementById('rulesBox').innerHTML='<b>قواعد الشغل:</b><br>• بعد ما تبعت الطلب، هتواصل معاك على واتساب، والعربون ('+STORE.depositPercent+'%) بيتدفع بعد ما نتكلم ونتفق على التفاصيل — مفيش دفع دلوقتي.<br>• الباقي قبل التسليم.<br>• ليك '+STORE.freeRounds+' جولات تعديلات مجانية، وبعدها '+STORE.extraPercent+'% من قيمة المشروع لكل جولة إضافية.';
   renderCart();
   if(!cart.length){
@@ -264,6 +264,17 @@ document.getElementById('orderFormEl').addEventListener('submit',async(e)=>{
 });
 loadCart();
 loadStore();
+// Same as the store page: the order tab can stay open for days on a phone,
+// and the browser can restore it from its back-forward cache without
+// re-running this script — so the cart summary kept showing the prices from
+// when the page first loaded. Re-fetch the catalog whenever the tab comes
+// back, so the summary always matches the live prices (at most once every
+// 30 seconds).
+let _refreshing=false, _lastLoad=0;
+async function refreshStore(){ const now=Date.now(); if(_refreshing||!STORE||now-_lastLoad<30000) return; _refreshing=true; _lastLoad=now; try{ await loadStore(); }catch(e){} _refreshing=false; }
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) refreshStore(); });
+window.addEventListener('pageshow',(e)=>{ if(e.persisted) refreshStore(); });
+window.addEventListener('focus',()=>refreshStore());
 </script>
 </body>
 </html>

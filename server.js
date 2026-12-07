@@ -39,6 +39,10 @@ app.use(express.static(path.join(__dirname, 'public'), {
   setHeaders: (res, filePath) => { if (filePath.endsWith('.html')) res.setHeader('Cache-Control', 'no-store'); },
 }));
 
+// API responses are live data (prices, orders) — never let a browser, proxy
+// or CDN serve a stale cached copy, or the cart would show old prices.
+app.use('/api', (req, res, next) => { res.setHeader('Cache-Control', 'no-store'); next(); });
+
 // ---------- helpers ----------
 function normalizePassword(pw) {
   if (pw === undefined || pw === null) return '';

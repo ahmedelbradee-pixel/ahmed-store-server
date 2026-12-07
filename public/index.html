@@ -106,7 +106,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;text-align:center;co
 <div class="steps" id="stepsBar">
   <div class="step active" id="step1Box"><b>١ — السلة والخدمات</b><br><span class="muted">اختار الخدمات وضيفها للسلة</span></div>
   <div class="step" id="step2Box"><b>٢ — التفاصيل والأسعار</b><br><span class="muted">بياناتك وأسعار السلة</span></div>
-  <div class="step" id="step3Box"><b>٣ — الدفع والتأكيد</b><br><span class="muted">هنتواصل واتساب، والعربون بعد ما نتكلم</span></div>
+  <div class="step" id="step3Box"><b>٣ — تأكيد الطلب والعربون عبر واتساب</b><br><span class="muted">أكد طلبك هنا، وبعدها هننسّق دفع العربون معاك على واتساب. الشغل بيبدأ بعد دفع 50% من الإجمالي.</span></div>
 </div>
 
 <section id="services">
@@ -137,7 +137,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;text-align:center;co
 </footer>
 <div class="cartbar" id="cartBar"><span id="cartBarText"></span><button type="button" id="goOrder">كمّل الطلب ←</button></div>
 <script>
-let STORE=null, cart=[], lang='ar';
+let STORE=null, cart=[], lang='ar', currentFilter='all';
 const I18N={
  en:{services:'Design services with clear prices',packages:'Ready packages to save you',work:'From my Behance portfolio',order:'Project details & order',confirm:'Confirm order ✓'},
  ar:{services:'خدمات التصميم بأسعار واضحة',packages:'باقات جاهزة توفر عليك',work:'من البورتفوليو على Behance',order:'تفاصيل المشروع والطلب',confirm:'تأكيد الطلب ✓'}};
@@ -170,16 +170,16 @@ async function loadStore(){
   document.getElementById('behanceNavLink').href=STORE.behance;
   document.getElementById('behanceCtaLink').href=STORE.behance;
   if(STORE.profileImage){document.getElementById('brandAvatar').src=STORE.profileImage; document.getElementById('heroAvatar').src=STORE.profileImage;}
-  renderFilters(); renderServices('all'); renderPackages(); renderProjects(); renderCart();
+  renderFilters(); renderServices(currentFilter); renderPackages(); renderProjects(); renderCart();
 }
 function t(s,en){return lang==='en'?(en||s):s}
 function renderFilters(){
   const cats=[...new Set(STORE.services.map(s=>s.category))];
   const f=document.getElementById('filters'); f.innerHTML='';
-  const all=document.createElement('button'); all.textContent=lang==='en'?'All':'الكل'; all.className='active'; all.type='button';
-  all.onclick=()=>{renderServices('all'); [...f.children].forEach(b=>b.classList.remove('active')); all.classList.add('active')}; f.appendChild(all);
-  cats.forEach(c=>{const b=document.createElement('button'); const sv=STORE.services.find(s=>s.category===c); b.textContent=t(sv.category,sv.categoryEn); b.type='button';
-    b.onclick=()=>{renderServices(c); [...f.children].forEach(x=>x.classList.remove('active')); b.classList.add('active')}; f.appendChild(b)});
+  const all=document.createElement('button'); all.textContent=lang==='en'?'All':'الكل'; if(currentFilter==='all') all.className='active'; all.type='button';
+  all.onclick=()=>{currentFilter='all'; renderServices('all'); [...f.children].forEach(b=>b.classList.remove('active')); all.classList.add('active')}; f.appendChild(all);
+  cats.forEach(c=>{const b=document.createElement('button'); const sv=STORE.services.find(s=>s.category===c); b.textContent=t(sv.category,sv.categoryEn); b.type='button'; if(currentFilter===c) b.className='active';
+    b.onclick=()=>{currentFilter=c; renderServices(c); [...f.children].forEach(x=>x.classList.remove('active')); b.classList.add('active')}; f.appendChild(b)});
 }
 function priceHtml(x){
   let h='<p class="price">'+x.price.toLocaleString()+' جنيه</p>';
@@ -237,6 +237,16 @@ document.getElementById('cartBtn').onclick=()=>{
 document.getElementById('goOrder').onclick=()=>{saveCart(); location.href='order.html';};
 loadCart();
 loadStore();
+// The store tab often stays open for days on a phone, and the browser can
+// restore it from its back-forward cache without re-running this script —
+// so the cart kept showing the prices from when the page first loaded.
+// Re-fetch the catalog whenever the tab comes back, so cart prices always
+// match the live prices in the admin panel (at most once every 30 seconds).
+let _refreshing=false, _lastLoad=0;
+async function refreshStore(){ const now=Date.now(); if(_refreshing||!STORE||now-_lastLoad<30000) return; _refreshing=true; _lastLoad=now; try{ await loadStore(); }catch(e){} _refreshing=false; }
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) refreshStore(); });
+window.addEventListener('pageshow',(e)=>{ if(e.persisted) refreshStore(); });
+window.addEventListener('focus',()=>refreshStore());
 </script>
 </body>
 </html>
