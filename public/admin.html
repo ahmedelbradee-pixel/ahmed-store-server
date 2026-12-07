@@ -39,17 +39,6 @@ table{width:100%;border-collapse:collapse} th,td{border-bottom:1px solid var(--b
 .sumstrip{display:flex;gap:22px;flex-wrap:wrap;background:#111;border:1px solid var(--gold);border-radius:10px;padding:10px 14px;margin:10px 0}
 .sumstrip b{color:var(--gold2);font-size:18px;display:block}
 .row{display:grid;grid-template-columns:1fr 120px 90px;gap:8px;align-items:center;margin:6px 0}
-@media(max-width:720px){
-  .wrap{padding:14px 12px}
-  .row5,.row4{grid-template-columns:1fr 100px}
-  .rowp{grid-template-columns:1fr}
-  .tabs button{padding:8px 10px;font-size:14px}
-  th,td{padding:6px;font-size:14px}
-  .svc-card{grid-template-columns:64px 1fr;gap:10px}
-  .svc-thumb,.svc-thumb-ph{width:64px;height:64px}
-  .svc-pricebox{grid-column:1/-1}
-  .svc-card .del{grid-column:1/-1;justify-self:end}
-}
 .row5{display:grid;grid-template-columns:1fr 110px 110px 120px 44px;gap:8px;align-items:center;margin:6px 0}
 .row4{display:grid;grid-template-columns:1fr 110px 110px 44px;gap:8px;align-items:center;margin:6px 0}
 .rowp{display:grid;grid-template-columns:1fr 130px 44px;gap:8px;align-items:center;margin:6px 0}
@@ -78,6 +67,36 @@ table{width:100%;border-collapse:collapse} th,td{border-bottom:1px solid var(--b
 .photodrop:hover{border-color:var(--gold2);background:#181818}
 .photodrop.drag{border-color:var(--gold2);background:#221d0e}
 .photodrop input{display:none}
+@media(max-width:720px){
+  .wrap{padding:14px 12px}
+  .card{padding:14px 12px}
+  h2{font-size:20px}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+  .tabs button{flex-shrink:0;padding:10px 12px;font-size:14px}
+  #logoutBtn{flex-shrink:0}
+  input,select,textarea{font-size:16px}
+  th,td{padding:6px;font-size:14px}
+  .row5,.row4{grid-template-columns:1fr 100px}
+  .rowp{grid-template-columns:1fr}
+  .row5 input,.row4 input,.rowp input{min-width:0}
+  .svc-card{grid-template-columns:64px 1fr;gap:10px;padding:12px}
+  .svc-thumb,.svc-thumb-ph{width:64px;height:64px}
+  .svc-pricebox{grid-column:1/-1}
+  .svc-card .del{grid-column:1/-1;justify-self:end}
+  .svc-meta input{min-width:0;width:100%}
+  .svc-meta select{width:100%}
+  .od-grid{grid-template-columns:1fr;gap:8px}
+  .od-box{padding:8px 10px}
+  .order-card{padding:12px}
+  .order-head{flex-direction:column;align-items:flex-start;gap:6px}
+  .od-actions button{flex:1 1 45%;padding:10px 12px}
+  .od-actions a{flex:1 1 45%;display:block}
+  .od-actions a button{width:100%}
+  .sumstrip,.svc-summary{gap:12px;padding:10px 12px}
+  .filterbar button{padding:8px 10px;font-size:13px}
+  .addbox{padding:10px}
+  #ordersList table{min-width:0}
+}
 </style>
 </head>
 <body>
