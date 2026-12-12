@@ -22,6 +22,7 @@ const crypto = require('crypto');
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
+const CATALOG_BACKUP = require('./catalog-backup.json');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -59,8 +60,22 @@ app.use('/api', (req, res, next) => { res.setHeader('Cache-Control', 'no-store')
 // packages, orders) with its old in-memory copy when it saves.
 app.use('/api', async (req, res, next) => {
   if (req.method !== 'GET') { try { await refreshDb(); } catch (e) {} }
+  try { await ensureCatalogRestored(); } catch (e) {}
   next();
 });
+let catalogRestoreChecked = false;
+async function ensureCatalogRestored() {
+  if (catalogRestoreChecked || !pool) return;
+  catalogRestoreChecked = true;
+  await refreshDb();
+  if (db.settings.catalogRestored20261212) return;
+  db.services = CATALOG_BACKUP.services;
+  db.packages = CATALOG_BACKUP.packages;
+  if (CATALOG_BACKUP.texts) db.settings.texts = { ...db.settings.texts, ...CATALOG_BACKUP.texts };
+  db.settings.catalogRestored20261212 = true;
+  await saveDb();
+  console.log('Catalog restored from Ahmed backup (one-time).');
+}
 
 // ---------- helpers ----------
 function normalizePassword(pw) {
@@ -923,7 +938,7 @@ initDb()
     // (services, packages, texts) once, then never again.
     if (pool && !db.settings.catalogRestored20261212) {
       try {
-        const backup = require('./catalog-backup.json');
+        const backup = CATALOG_BACKUP;
         db.services = backup.services;
         db.packages = backup.packages;
         if (backup.texts) db.settings.texts = { ...db.settings.texts, ...backup.texts };
