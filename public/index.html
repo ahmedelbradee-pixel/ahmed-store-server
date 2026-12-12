@@ -131,6 +131,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;text-align:center;co
     <div><b>21</b><span>خدمة متنوعة</span></div>
   </div>
   <p><a class="btn" href="#services">تصفّح الخدمات واطلب</a> &nbsp; <a class="btn ghost" id="behanceLink" href="https://www.behance.net/ahmedelbradee" target="_blank" rel="noopener">شوف البورتفوليو على Behance ↗</a></p>
+  <p><button class="btn ghost" id="installBtn" type="button" style="display:none">📲 ثبّت أبلكيشن المتجر على موبايلك</button></p>
 </section>
 
 <div class="steps" id="stepsBar">
@@ -212,6 +213,14 @@ async function initOwnerLogin(){
   }
 }
 window.addEventListener('load',()=>{let n=0; const t=setInterval(()=>{if((window.google&&google.accounts)||++n>25){clearInterval(t); initOwnerLogin();}},300);});
+</script>
+<script>
+// Store app (PWA): installable on the phone, same page and same data.
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{});});}
+let deferredInstall=null;
+window.addEventListener('beforeinstallprompt',(e)=>{e.preventDefault(); deferredInstall=e; const b=document.getElementById('installBtn'); if(b)b.style.display='inline-block';});
+document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('installBtn'); if(!b)return; b.onclick=async()=>{if(!deferredInstall)return; deferredInstall.prompt(); const choice=await deferredInstall.userChoice.catch(()=>null); if(choice&&choice.outcome==='accepted')b.style.display='none'; deferredInstall=null;};});
+window.addEventListener('appinstalled',()=>{const b=document.getElementById('installBtn'); if(b)b.style.display='none';});
 </script>
 <script>
 let STORE=null, cart=[], lang='ar', currentFilter='all';

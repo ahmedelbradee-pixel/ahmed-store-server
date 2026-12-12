@@ -291,5 +291,6 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden) refreshS
 window.addEventListener('pageshow',(e)=>{ if(e.persisted) refreshStore(); });
 window.addEventListener('focus',()=>refreshStore());
 </script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{});});}</script>
 </body>
 </html>
