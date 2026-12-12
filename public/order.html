@@ -171,6 +171,16 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;text-align:center;co
 <script>
 let STORE=null, cart=[];
 function loadCart(){try{cart=JSON.parse(localStorage.getItem('ae-cart')||'[]')}catch(e){cart=[]}}
+function saveCart(){try{localStorage.setItem('ae-cart',JSON.stringify(cart))}catch(e){}}
+function removeFromCart(id){
+  cart=cart.filter(i=>i.id!==id);
+  saveCart(); renderCart();
+  if(!cart.length){
+    document.getElementById('emptyCartBox').style.display='block';
+    document.getElementById('mainGrid').style.display='none';
+  }
+}
+window.removeFromCart=removeFromCart;
 function clearCart(){cart=[]; try{localStorage.removeItem('ae-cart')}catch(e){}}
 function goldLast(text, n){
   const w=String(text||'').trim().split(/\s+/);
@@ -196,7 +206,7 @@ function renderCart(){
   const by=new Map([...STORE.services,...STORE.packages].map(x=>[x.id,x]));
   const box=document.getElementById('cartItems');
   if(!cart.length){box.innerHTML='<p class="muted">السلة فاضية — ضيف خدمات من فوق.</p>'}
-  else box.innerHTML=cart.map(i=>{const f=by.get(i.id); return f?'<p>'+esc(f.name)+' × '+i.qty+' — '+(f.price*i.qty).toLocaleString()+' جنيه</p>':''}).join('');
+  else box.innerHTML=cart.map(i=>{const f=by.get(i.id); return f?'<p style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>'+esc(f.name)+' × '+i.qty+' — '+(f.price*i.qty).toLocaleString()+' جنيه</span><button type="button" class="ghost" style="padding:4px 10px;flex:none" onclick="removeFromCart(\''+i.id+'\')" aria-label="شيل من السلة">🗑 شيل</button></p>':''}).join('');
   const total=cartTotal(), dep=Math.round(total*STORE.depositPercent/100);
   document.getElementById('cartTotal').textContent=total.toLocaleString()+' جنيه';
   document.getElementById('cartDeposit').textContent=dep.toLocaleString()+' جنيه';
