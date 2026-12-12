@@ -112,7 +112,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;text-align:center;co
   <div class="spacer"></div>
   <button class="ghost" id="langToggle" type="button">EN</button>
   <button type="button" id="cartBtn">🛒 السلة (<span id="cartCount">0</span>)</button>
-  <button class="ghost" id="installBtn" type="button">📲 حمّل الأبلكيشن</button>
+  <a class="ghost" id="installBtn" href="/Elbradee-Store.apk" download style="text-decoration:none">📲 حمّل الأبلكيشن</a>
   <span id="ownerNav">
     <span id="ownerMsg" style="display:none"></span>
     <span id="ownerChip" class="owner-chip" style="display:none"></span>
@@ -219,34 +219,19 @@ async function initOwnerLogin(){
 window.addEventListener('load',()=>{let n=0; const t=setInterval(()=>{if((window.google&&google.accounts)||++n>25){clearInterval(t); initOwnerLogin();}},300);});
 </script>
 <script>
-// Store app (PWA): installable on the phone, same page and same data.
-// The install button is always visible; if the browser does not offer the
-// install prompt, it explains the manual steps instead.
+// Store app: the header button downloads the real Android APK file
+// (Elbradee Store), which wraps this same store full-screen.
+// The service worker stays registered so the site also works as a PWA.
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{});});}
-let deferredInstall=null;
-window.addEventListener('beforeinstallprompt',(e)=>{e.preventDefault(); deferredInstall=e;});
-function installHintText(){
-  const ua=navigator.userAgent||'';
-  if(/iPhone|iPad|iPod/i.test(ua)) return 'على آيفون: افتح الموقع من سفاري، دوس زر المشاركة، واختار «إضافة إلى الشاشة الرئيسية».';
-  if(/Android/i.test(ua)) return 'دوس على ⋮ فوق في كروم، واختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».';
-  return 'دوس على أيقونة التثبيت في شريط العنوان، أو ⋮ واختار «تثبيت Ahmed El-Bradee».';
-}
 document.addEventListener('DOMContentLoaded',()=>{
   const b=document.getElementById('installBtn'); if(!b)return;
   if(window.matchMedia('(display-mode: standalone)').matches){b.style.display='none'; return;}
-  b.onclick=async()=>{
-    if(deferredInstall){
-      deferredInstall.prompt();
-      const choice=await deferredInstall.userChoice.catch(()=>null);
-      if(choice&&choice.outcome==='accepted')b.style.display='none';
-      deferredInstall=null;
-    } else {
-      const h=document.getElementById('installHint');
-      h.textContent=installHintText(); h.style.display='block';
-    }
-  };
+  b.addEventListener('click',()=>{
+    const h=document.getElementById('installHint');
+    h.textContent='بيتنزّل ملف الأبلكيشن دلوقتي 📲 بعد ما يخلص افتحه من «التنزيلات» ودوس تثبيت (أندرويد بس). لو طلب السماح بالتثبيت من مصدر غير معروف، اسمح له وكمّل.';
+    h.style.display='block';
+  });
 });
-window.addEventListener('appinstalled',()=>{const b=document.getElementById('installBtn'); if(b)b.style.display='none'; const h=document.getElementById('installHint'); if(h){h.textContent='اتثبت ✅ هتلاقي أيقونة «البرادعي» على شاشة موبايلك.'; h.style.display='block';}});
 </script>
 <script>
 let STORE=null, cart=[], lang='ar', currentFilter='all';
