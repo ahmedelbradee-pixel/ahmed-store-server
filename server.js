@@ -228,6 +228,17 @@ async function saveDb() {
   }
   try { fs.writeFileSync(DATA_FILE, JSON.stringify(db, null, 2), 'utf8'); } catch (e) { console.error('Failed to save data.json:', e.message); }
 }
+// Serverless instances each hold their own in-memory copy of db, loaded at
+// cold start. For cross-instance hand-offs (the native app's one-time
+// sign-in code is created by one instance and exchanged on another), the
+// receiving side must re-read the latest saved data from Postgres first.
+async function refreshDb() {
+  if (!pool) return;
+  try {
+    const r = await pool.query('SELECT data FROM store_data WHERE id = 1');
+    if (r.rows.length) db = mergeIntoDefaults(r.rows[0].data);
+  } catch (e) { console.error('Failed to refresh db:', e.message); }
+}
 
 // ---------- WhatsApp notifications ----------
 // Two providers, in order of preference (both configured ONLY via env vars
@@ -602,6 +613,7 @@ app.post('/api/auth/app-code', async (req, res) => {
   if (!credential) return res.status(400).json({ ok: false, error: 'بيانات تسجيل الدخول ناقصة' });
   try {
     const info = await verifyGoogleCredential(credential);
+    await refreshDb();
     const email = String(info.email || '').toLowerCase();
     const user = { name: info.name || '', email, picture: info.picture || '' };
     const isOwner = email === OWNER_EMAIL;
@@ -638,6 +650,7 @@ app.post('/api/auth/app-code', async (req, res) => {
 app.post('/api/auth/app-exchange', async (req, res) => {
   const code = String((req.body || {}).code || '');
   if (!code) return res.status(400).json({ ok: false, error: 'الكود ناقص' });
+  await refreshDb();
   const hash = crypto.createHash('sha256').update(code).digest('hex');
   if (!Array.isArray(db.appAuthCodes)) db.appAuthCodes = [];
   const entry = db.appAuthCodes.find((c) => c.codeHash === hash);

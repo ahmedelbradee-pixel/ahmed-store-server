@@ -248,13 +248,11 @@ async function initOwnerLogin(){
       catch(e){location.href='/auth-app.html';}
     };
     host.appendChild(btn);
-    try{
-      Capacitor.Plugins.App.addListener('appUrlOpen',async(ev)=>{
+    const handleAppAuthCode=async(code)=>{
+      if(!code)return;
+      ownerMsg('جارِ تسجيل الدخول...');
+      for(let attempt=0;attempt<3;attempt++){
         try{
-          const u=new URL(ev.url);
-          const code=u.searchParams.get('code');
-          if(!code)return;
-          try{await Capacitor.Plugins.Browser.close();}catch(e){}
           const r=await fetch('/api/auth/app-exchange',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});
           const j=await r.json().catch(()=>({}));
           if(j.ok&&j.user){
@@ -265,9 +263,31 @@ async function initOwnerLogin(){
             }
             showUser(j.user,!!j.isOwner);
             ownerMsg(j.isOwner?'مرحباً أحمد، لوحة التحكم متاحة في الأعلى':'تم تسجيل دخولك بنجاح، أهلاً بيك في Elbradee Store');
-          }else ownerMsg(j.error||'تعذر تسجيل الدخول');
-        }catch(e){ownerMsg('تعذر تسجيل الدخول — حاول تاني');}
+            return;
+          }
+          if(attempt===2)ownerMsg(j.error||'تعذر تسجيل الدخول — حاول تاني');
+        }catch(e){
+          if(attempt===2)ownerMsg('تعذر تسجيل الدخول — حاول تاني');
+        }
+        await new Promise(res=>setTimeout(res,1200));
+      }
+    };
+    try{
+      Capacitor.Plugins.App.addListener('appUrlOpen',async(ev)=>{
+        try{
+          const u=new URL(ev.url);
+          const code=u.searchParams.get('code');
+          try{await Capacitor.Plugins.Browser.close();}catch(e){}
+          handleAppAuthCode(code);
+        }catch(e){}
       });
+      // If the app process was restarted while signing in, the deep link
+      // arrives as the launch URL instead of an appUrlOpen event.
+      const launch=await Capacitor.Plugins.App.getLaunchUrl().catch(()=>null);
+      if(launch&&launch.url){
+        const u=new URL(launch.url);
+        handleAppAuthCode(u.searchParams.get('code'));
+      }
     }catch(e){}
     return;
   }
