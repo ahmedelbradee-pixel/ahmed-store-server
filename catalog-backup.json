@@ -1,0 +1,409 @@
+{
+ "services": [
+  {
+   "id": "logo-pro",
+   "desc": "لوجو احترافي بمفاهيم متعددة وملفات جاهزة",
+   "name": "تصميم لوجو احترافي",
+   "image": "/assets/project-01.png",
+   "price": 1000,
+   "descEn": "Professional logo with multiple concepts and ready files",
+   "nameEn": "Professional Logo Design",
+   "category": "graphic",
+   "oldPrice": 1500,
+   "categoryEn": "Graphic Design"
+  },
+  {
+   "id": "identity-full",
+   "desc": "هوية كاملة: لوجو، ألوان، خطوط، وملفات الطباعة والنشر",
+   "name": "هوية بصرية كاملة",
+   "image": "/assets/project-02.png",
+   "price": 1500,
+   "descEn": "Complete identity: logo, colours, fonts, print and digital files",
+   "nameEn": "Full Visual Identity",
+   "category": "graphic",
+   "oldPrice": 2500,
+   "categoryEn": "Graphic Design"
+  },
+  {
+   "id": "social-post",
+   "desc": "بوست سوشيال ميديا مخصص على هوية البراند",
+   "name": "تصميم بوست سوشيال ميديا",
+   "image": "/assets/project-12.png",
+   "price": 200,
+   "descEn": "Custom social media post on your brand identity",
+   "nameEn": "Social Media Post Design",
+   "category": "social-design",
+   "oldPrice": 300,
+   "categoryEn": "Social Media Design"
+  },
+  {
+   "id": "social-carousel",
+   "desc": "كاروسيل متعدد الشرائح بأسلوب موحد",
+   "name": "تصميم كاروسيل سوشيال ميديا",
+   "image": "/assets/project-10.png",
+   "price": 800,
+   "descEn": "Multi-slide carousel in a consistent style",
+   "nameEn": "Social Media Carousel Design",
+   "category": "social-design",
+   "oldPrice": 1200,
+   "categoryEn": "Social Media Design"
+  },
+  {
+   "id": "social-ad-motion",
+   "desc": "إعلان سوشيال ميديا بموشن بسيط يجذب الانتباه",
+   "name": "تصميم إعلان بموشن بسيط",
+   "image": "/assets/project-11.png",
+   "price": 500,
+   "descEn": "Social ad with simple motion",
+   "nameEn": "Ad Design with Simple Motion",
+   "category": "social-design",
+   "oldPrice": 800,
+   "categoryEn": "Social Media Design"
+  },
+  {
+   "id": "social-cover",
+   "desc": "غلاف احترافي لصفحات السوشيال ميديا",
+   "name": "تصميم غلاف سوشيال ميديا",
+   "image": "/assets/svc-cover.png",
+   "price": 400,
+   "descEn": "Professional cover for social pages",
+   "nameEn": "Social Media Cover Design",
+   "category": "social-design",
+   "categoryEn": "Social Media Design",
+   "oldPrice": 572
+  },
+  {
+   "id": "business-card",
+   "desc": "بزنس كارد بهوية البراند وملفات طباعة",
+   "name": "تصميم بزنس كارد",
+   "image": "/assets/svc-business-card.jpg",
+   "price": 500,
+   "descEn": "Business card with brand identity and print files",
+   "nameEn": "Business Card Design",
+   "category": "graphic",
+   "categoryEn": "Graphic Design",
+   "oldPrice": 579
+  },
+  {
+   "id": "flyer",
+   "desc": "فلاير وجهين جاهز للطباعة",
+   "name": "تصميم فلاير وجهين",
+   "image": "/assets/svc-flyer.jpg",
+   "price": 1200,
+   "descEn": "Double-sided flyer, print-ready",
+   "nameEn": "Flyer Design (Front & Back)",
+   "category": "graphic",
+   "categoryEn": "Graphic Design",
+   "oldPrice": 1300
+  },
+  {
+   "id": "banner",
+   "desc": "بانر إعلاني بمقاسات الطباعة والنشر",
+   "name": "تصميم بانر",
+   "image": "/assets/svc-banner.jpg",
+   "price": 800,
+   "descEn": "Advertising banner for print and digital",
+   "nameEn": "Banner Design",
+   "category": "graphic",
+   "categoryEn": "Graphic Design",
+   "oldPrice": 1200
+  },
+  {
+   "id": "rollup",
+   "desc": "رول أب جاهز للطباعة والعرض",
+   "name": "تصميم رول أب",
+   "image": "/assets/svc-rollup.png",
+   "price": 1000,
+   "descEn": "Roll-up, print-ready",
+   "nameEn": "Roll-up Design",
+   "category": "graphic",
+   "categoryEn": "Graphic Design",
+   "oldPrice": 1085
+  },
+  {
+   "id": "catalog",
+   "desc": "كتالوج 10 صفحات منظم وجاهز للطباعة",
+   "name": "تصميم كتالوج 10 صفحات",
+   "image": "/assets/svc-catalog.jpg",
+   "price": 3999,
+   "descEn": "10-page catalog, organised and print-ready",
+   "nameEn": "Catalog Design (10 Pages)",
+   "category": "graphic",
+   "categoryEn": "Graphic Design",
+   "oldPrice": 4100
+  },
+  {
+   "id": "menu",
+   "desc": "منيو حتى 3 صفحات بهوية المطعم",
+   "name": "تصميم منيو حتى 3 صفحات",
+   "image": "/assets/svc-menu.jpg",
+   "price": 1499,
+   "descEn": "Menu up to 3 pages with restaurant identity",
+   "nameEn": "Menu Design (up to 3 Pages)",
+   "category": "graphic",
+   "categoryEn": "Graphic Design",
+   "oldPrice": 1590
+  },
+  {
+   "id": "certificate",
+   "desc": "شهادة عربية فاخرة بتصميم مميز",
+   "name": "تصميم شهادة فاخرة",
+   "image": "/assets/project-03.png",
+   "price": 350,
+   "descEn": "Luxury Arabic certificate design",
+   "nameEn": "Luxury Certificate Design",
+   "category": "graphic",
+   "categoryEn": "Graphic Design",
+   "oldPrice": 400
+  },
+  {
+   "id": "ui-website",
+   "desc": "تصميم واجهة موقع كاملة وجاهزة للتنفيذ",
+   "name": "تصميم واجهة موقع (رئيسية + 5 صفحات)",
+   "image": "/assets/svc-ui.jpg",
+   "price": 15000,
+   "descEn": "Complete website UI, ready for development",
+   "nameEn": "Website UI Design (Home + 5 Pages)",
+   "category": "web",
+   "oldPrice": 25000,
+   "categoryEn": "Website Development"
+  },
+  {
+   "id": "motion-1min",
+   "desc": "موشن جرافيك دقيقة بأسلوب احترافي",
+   "name": "موشن جرافيك دقيقة",
+   "image": "/assets/project-11.png",
+   "price": 10000,
+   "descEn": "One-minute professional motion graphics",
+   "nameEn": "Motion Graphics (1 Minute)",
+   "category": "graphic",
+   "oldPrice": 15000,
+   "categoryEn": "Graphic Design"
+  },
+  {
+   "id": "website-build",
+   "desc": "موقع تعريفي للشركة (5–7 صفحات) بتصميم متجاوب وتهيئة SEO أساسية",
+   "name": "إنشاء موقع إلكتروني",
+   "image": "/assets/svc-ui.jpg",
+   "price": 11000,
+   "descEn": "Company website (5–7 pages), responsive design with basic SEO",
+   "nameEn": "Website Development",
+   "category": "web",
+   "oldPrice": 15000,
+   "categoryEn": "Website Development"
+  },
+  {
+   "id": "ads-management",
+   "desc": "إدارة حملة ممولة على فيسبوك وإنستجرام — رسوم الإدارة شهريًا، وميزانية الإعلان بتتدفع للمنصة مباشرة",
+   "name": "إدارة حملات إعلانية ممولة",
+   "image": "/assets/project-11.png",
+   "price": 3500,
+   "descEn": "Managed Facebook/Instagram ad campaign — monthly management fee, ad budget paid directly to the platform",
+   "nameEn": "Paid Ads Management",
+   "category": "social-manage",
+   "oldPrice": 5000,
+   "categoryEn": "Social Media Management"
+  },
+  {
+   "id": "social-management",
+   "desc": "إدارة صفحة شهريًا: محتوى وتصميمات ونشر ورد على الرسائل والتعليقات",
+   "name": "إدارة صفحات السوشيال ميديا",
+   "image": "/assets/project-12.png",
+   "price": 4500,
+   "descEn": "Monthly page management: content, designs, posting, and replying to messages and comments",
+   "nameEn": "Social Media Page Management",
+   "category": "social-manage",
+   "oldPrice": 6000,
+   "categoryEn": "Social Media Management"
+  },
+  {
+   "id": "svc-store",
+   "desc": "متجر إلكتروني متكامل: عرض منتجات وسلة وبوابة دفع وإدارة طلبات",
+   "name": "إنشاء متجر إلكتروني",
+   "image": "/assets/project-05.png",
+   "price": 8000,
+   "descEn": "Complete online store: products, cart, payment gateway and order management",
+   "nameEn": "E-commerce Store Development",
+   "category": "web",
+   "oldPrice": 18000,
+   "categoryEn": "Website Development"
+  },
+  {
+   "id": "svc-website-pro",
+   "desc": "موقع شركة بتصميم مخصص بالكامل: صفحات خدمات ومدونة وتهيئة SEO",
+   "name": "موقع احترافي بتصميم مخصص",
+   "image": "/assets/svc-ui.jpg",
+   "price": 18000,
+   "descEn": "Company website with fully custom design: service pages, blog and SEO setup",
+   "nameEn": "Custom Professional Website",
+   "category": "web",
+   "oldPrice": 25000,
+   "categoryEn": "Website Development"
+  }
+ ],
+ "packages": [
+  {
+   "id": "pkg-start",
+   "name": "باقة الانطلاقة",
+   "unit": "10 بوستات",
+   "image": "/assets/project-12.png",
+   "price": 2500,
+   "nameEn": "Launch Package",
+   "unitEn": "10 posts",
+   "features": [
+    "10 تصاميم سوشيال ميديا بالمحتوى",
+    "تصميم مخصص على هوية البراند",
+    "مقاسات جاهزة للنشر على كل المنصات",
+    "تسليم منظم بملفات جاهزة"
+   ],
+   "featuresEn": [
+    "10 social designs with content",
+    "Custom design on brand identity",
+    "Ready sizes for all platforms",
+    "Organised delivery with ready files"
+   ]
+  },
+  {
+   "id": "pkg-identity",
+   "name": "باقة الهوية الاحترافية",
+   "unit": "لوجو + أساسيات الهوية",
+   "image": "/assets/project-02.png",
+   "price": 1500,
+   "nameEn": "Professional Identity Package",
+   "unitEn": "Logo + identity basics",
+   "features": [
+    "لوجو احترافي بمفاهيم متعددة",
+    "بزنس كارد بهوية البراند",
+    "ألوان وخطوط معتمدة للبراند",
+    "ملفات جاهزة للطباعة والنشر الرقمي",
+    "أولوية في التنفيذ والدعم"
+   ],
+   "featuresEn": [
+    "Professional logo, multiple concepts",
+    "Business card with brand identity",
+    "Approved brand colours and fonts",
+    "Print and digital ready files",
+    "Priority execution and support"
+   ]
+  },
+  {
+   "id": "pkg-month",
+   "name": "باقة الشهر الكاملة",
+   "unit": "15 بوست",
+   "image": "/assets/project-04.png",
+   "price": 3000,
+   "nameEn": "Full Month Package",
+   "unitEn": "15 posts",
+   "features": [
+    "15 تصميم سوشيال ميديا بالمحتوى",
+    "تنويع بين بوستات وكاروسيل",
+    "أسلوب بصري موحّد طول الشهر",
+    "جدولة تسليم على دفعات"
+   ],
+   "featuresEn": [
+    "15 social designs with content",
+    "Mix of posts and carousels",
+    "Consistent visual style all month",
+    "Staged delivery schedule"
+   ]
+  },
+  {
+   "id": "pkg-social-starter",
+   "name": "باقة إدارة السوشيال — البداية",
+   "unit": "شهريًا — منصة واحدة",
+   "image": "/assets/project-12.png",
+   "price": 3000,
+   "nameEn": "Social Management — Starter",
+   "unitEn": "Monthly — 1 platform",
+   "features": [
+    "إدارة منصة واحدة (فيسبوك أو إنستجرام)",
+    "8 تصميمات شهريًا بالمحتوى",
+    "الرد على الكومنتات في أوقات العمل",
+    "خطة نشر شهرية",
+    "تقرير أداء شهري"
+   ],
+   "oldPrice": 4500,
+   "featuresEn": [
+    "Management of 1 platform (Facebook or Instagram)",
+    "8 designs per month with content",
+    "Replying to comments during working hours",
+    "Monthly posting plan",
+    "Monthly performance report"
+   ]
+  },
+  {
+   "id": "pkg-social-growth",
+   "name": "باقة إدارة السوشيال — النمو",
+   "unit": "شهريًا — منصتان",
+   "image": "/assets/project-04.png",
+   "price": 6000,
+   "nameEn": "Social Management — Growth",
+   "unitEn": "Monthly — 2 platforms",
+   "features": [
+    "إدارة منصتين (فيسبوك + إنستجرام)",
+    "12 تصميم + 2 ريلز شهريًا",
+    "الرد على الكومنتات والرسائل يوميًا",
+    "خطة محتوى شهرية",
+    "تقرير أداء شهري"
+   ],
+   "oldPrice": 8000,
+   "featuresEn": [
+    "Management of 2 platforms (Facebook + Instagram)",
+    "12 designs + 2 reels per month",
+    "Daily replies to comments and messages",
+    "Monthly content plan",
+    "Monthly performance report"
+   ]
+  },
+  {
+   "id": "pkg-social-pro",
+   "name": "باقة إدارة السوشيال — الاحترافية",
+   "unit": "شهريًا — 3 منصات",
+   "image": "/assets/project-11.png",
+   "price": 12000,
+   "nameEn": "Social Management — Professional",
+   "unitEn": "Monthly — 3 platforms",
+   "features": [
+    "إدارة 3 منصات (فيسبوك + إنستجرام + تيك توك)",
+    "20 تصميم + 4 ريلز شهريًا",
+    "الرد على الكومنتات والرسائل على مدار اليوم",
+    "إدارة الإعلانات الممولة (الميزانية منفصلة)",
+    "تقارير أداء أسبوعية"
+   ],
+   "oldPrice": 15000,
+   "featuresEn": [
+    "Management of 3 platforms (Facebook + Instagram + TikTok)",
+    "20 designs + 4 reels per month",
+    "Replies to comments and messages around the clock",
+    "Paid ads management (ad budget separate)",
+    "Weekly performance reports"
+   ]
+  },
+  {
+   "id": "pkg-mxc33cf8vr4i",
+   "name": "باقه التوفير",
+   "unit": "",
+   "image": "",
+   "price": 3999,
+   "nameEn": "",
+   "unitEn": "",
+   "features": [],
+   "featuresEn": []
+  }
+ ],
+ "texts": {
+  "heroTitle": "تصميم، هوية، سوشيال ميديا، ومواقع\nبراندك كامل من أول فكرة لحد الانتشار",
+  "heroIntro": "أنا أحمد البرادعي، جرافيك ديزاينر بخبرة 7 سنين في تصميم اللوجوهات والهويات البصرية وحملات السوشيال ميديا. اطلب خدمتك من المتجر، وخلّي شغلك يطلع بالمستوى اللي يستاهله.",
+  "tagline": "PREMIUM • EFFECTIVE • UNFORGETTABLE",
+  "servicesTitle": "خدمات الميديا بأسعار واضحة",
+  "servicesIntro": "اختار الخدمة، ضيفها للسلة، وبعدين دوس «كمّل الطلب» عشان تروح صفحة التفاصيل — بياناتك، أسعار السلة، والتأكيد. الأسعار بالجنيه المصري.",
+  "packagesTitle": "باقات جاهزة توفر عليك",
+  "projectsTitle": "بعض من المشاريع من البورتفوليو",
+  "projectsIntro": "مشاريع حقيقية منشورة على حسابي — دوس على أي مشروع عشان تشوفه كامل على Behance.",
+  "orderTitle": "تفاصيل المشروع والطلب",
+  "stepsTitle": "من الطلب للتسليم",
+  "stepsIntro": "01 اختار وأكّد طلبك هنا • 02 نفهم البراند • 03 التصميم والتعديلات • 04 التسليم النهائي بملفات منظمة.",
+  "behanceTitle": "شوف كل شغلي على Behance",
+  "behanceIntro": "كل المشاريع منشورة بالتفاصيل والتقييمات على حسابي — احكم بنفسك قبل ما تطلب."
+ }
+}

@@ -54,6 +54,13 @@ app.use(express.static(path.join(__dirname, 'public'), {
 // API responses are live data (prices, orders) — never let a browser, proxy
 // or CDN serve a stale cached copy, or the cart would show old prices.
 app.use('/api', (req, res, next) => { res.setHeader('Cache-Control', 'no-store'); next(); });
+// Every mutating API request first re-reads the latest saved data, so a
+// stale serverless instance can never overwrite newer edits (prices,
+// packages, orders) with its old in-memory copy when it saves.
+app.use('/api', async (req, res, next) => {
+  if (req.method !== 'GET') { try { await refreshDb(); } catch (e) {} }
+  next();
+});
 
 // ---------- helpers ----------
 function normalizePassword(pw) {
@@ -910,6 +917,22 @@ app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.ht
 
 // Start only after the database is loaded, so no request ever sees empty defaults.
 initDb()
-  .then(() => app.listen(PORT, () => console.log(`Ahmed El-Bradee store listening on port ${PORT} (db: ${pool ? 'Postgres' : 'JSON file'})`)))
+  .then(async () => {
+    // One-time restore (2026-12-12): a stale serverless instance overwrote
+    // Ahmed's own catalog edits with defaults. Restore his saved catalog
+    // (services, packages, texts) once, then never again.
+    if (pool && !db.settings.catalogRestored20261212) {
+      try {
+        const backup = require('./catalog-backup.json');
+        db.services = backup.services;
+        db.packages = backup.packages;
+        if (backup.texts) db.settings.texts = { ...db.settings.texts, ...backup.texts };
+        db.settings.catalogRestored20261212 = true;
+        await saveDb();
+        console.log('Catalog restored from Ahmed backup (one-time).');
+      } catch (e) { console.error('Catalog restore failed:', e.message); }
+    }
+    app.listen(PORT, () => console.log(`Ahmed El-Bradee store listening on port ${PORT} (db: ${pool ? 'Postgres' : 'JSON file'})`));
+  })
   .catch((e) => { console.error('Failed to initialise database:', e.message); process.exit(1); });
 module.exports = app;
