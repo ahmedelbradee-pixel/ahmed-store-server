@@ -293,7 +293,7 @@ function autofillCustomer(){
   if(prof){fill('clientName',prof.name); fill('email',prof.email);}
   if(prof&&prof.email){
     const note=document.getElementById('signedInNote');
-    if(note){note.textContent='✅ مسجل دخولك كـ '+(prof.name||prof.email)+' — بياناتك اتملت تلقائياً، راجعها وكمّل الباقي.'; note.style.display='block';}
+    if(note){note.textContent='مرحباً '+(prof.name||prof.email)+'، تم تسجيل دخولك بنجاح. يرجى مراجعة بياناتك وإكمال الحقول المتبقية لإتمام الطلب.'; note.style.display='block';}
   }
 }
 autofillCustomer();
