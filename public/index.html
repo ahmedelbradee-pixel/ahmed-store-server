@@ -118,6 +118,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;text-align:center;co
     <span id="ownerChip" class="owner-chip" style="display:none"></span>
     <a id="adminBtn" class="btn" href="/admin.html" style="display:none">⚙️ لوحة التحكم</a>
     <button class="ghost" id="logoutBtn" type="button" style="display:none">خروج</button>
+    <span id="loginLabel" class="muted" style="font-size:13px;font-weight:700">تسجيل الدخول</span>
     <div id="gSignIn"></div>
   </span>
 </div></header>
@@ -168,49 +169,55 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;text-align:center;co
 <footer>
   <div class="serif" style="color:var(--gold2);font-size:18px">AE • AHMED EL-BRADEE</div>
   <p>أحمد البرادعي — جرافيك ديزاينر • 7 سنين خبرة</p>
-  <p><a href="https://www.behance.net/ahmedelbradee" target="_blank" rel="noopener">Behance: behance.net/ahmedelbradee</a></p>
+  <p><a href="https://www.behance.net/ahmedelbradee" target="_blank" rel="noopener">Behance: behance.net/ahmedelbradee</a> &nbsp;•&nbsp; <a href="/privacy.html">سياسة الخصوصية</a></p>
 </footer>
 <div class="cartbar" id="cartBar"><span id="cartBarText"></span><button type="button" id="goOrder">كمّل الطلب ←</button></div>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
-// Owner sign-in at the top of the store: after Google sign-in, the
-// control-panel option appears in the header only if the server verifies
-// the account is the store owner's. Clients never see it.
+// Registration / sign-in at the top of the store: anyone can sign in with
+// Google and their name + email auto-fill the order form. The control-panel
+// option appears in the header only when the server verifies the account
+// is the store owner's — clients never see it.
 const GOOGLE_CLIENT_ID='682080997570-0v9ng10vi9h045tts0k1i9rb7mp1h65u.apps.googleusercontent.com';
 function ownerEl(id){return document.getElementById(id);}
-function showOwner(profile){
+function showUser(profile,isOwner){
   ownerEl('gSignIn').style.display='none';
+  const lbl=ownerEl('loginLabel'); if(lbl)lbl.style.display='none';
   const chip=ownerEl('ownerChip'); chip.innerHTML='';
   if(profile&&profile.picture){const im=document.createElement('img'); im.src=profile.picture; im.alt=''; chip.appendChild(im);}
-  const sp=document.createElement('span'); sp.textContent=(profile&&profile.name)?profile.name.split(' ')[0]:'أحمد'; chip.appendChild(sp);
+  const sp=document.createElement('span'); sp.textContent=(profile&&profile.name)?profile.name.split(' ')[0]:'أهلاً بيك'; chip.appendChild(sp);
   chip.style.display='flex';
-  ownerEl('adminBtn').style.display='inline-block';
+  ownerEl('adminBtn').style.display=isOwner?'inline-block':'none';
   ownerEl('logoutBtn').style.display='inline-block';
 }
 function ownerMsg(t){const m=ownerEl('ownerMsg'); m.textContent=t; m.style.display=t?'inline':'none'; if(t)setTimeout(()=>{m.style.display='none';},6000);}
 async function onGoogleCredential(resp){
-  let profile=null;
-  try{profile=JSON.parse(decodeURIComponent(escape(atob(resp.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))));}catch(e){}
   try{
-    const r=await fetch('/api/admin/google-login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({credential:resp.credential})});
+    const r=await fetch('/api/auth/google-login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({credential:resp.credential})});
     const j=await r.json().catch(()=>({}));
-    if(j.ok&&j.token){
-      localStorage.setItem('adminToken',j.token);
-      if(profile)localStorage.setItem('ownerProfile',JSON.stringify({name:profile.name||'',picture:profile.picture||''}));
-      showOwner(profile);
+    if(j.ok&&j.user){
+      localStorage.setItem('customerProfile',JSON.stringify({name:j.user.name||'',email:j.user.email||'',picture:j.user.picture||'',isOwner:!!j.isOwner}));
+      if(j.isOwner&&j.token){
+        localStorage.setItem('adminToken',j.token);
+        localStorage.setItem('ownerProfile',JSON.stringify({name:j.user.name||'',picture:j.user.picture||''}));
+      }
+      showUser(j.user,!!j.isOwner);
+      ownerMsg(j.isOwner?'أهلاً يا أحمد 👋 لوحة التحكم جاهزة فوق':'تم تسجيل دخولك ✅ بياناتك هتتملا لوحدها في الطلب');
     } else ownerMsg(j.error||'تعذر تسجيل الدخول');
   }catch(e){ownerMsg('تعذر الاتصال بالسيرفر — حاول تاني');}
 }
 async function initOwnerLogin(){
-  ownerEl('logoutBtn').onclick=()=>{localStorage.removeItem('adminToken'); localStorage.removeItem('ownerProfile'); if(window.google&&google.accounts)google.accounts.id.disableAutoSelect(); location.reload();};
+  ownerEl('logoutBtn').onclick=()=>{localStorage.removeItem('adminToken'); localStorage.removeItem('ownerProfile'); localStorage.removeItem('customerProfile'); if(window.google&&google.accounts)google.accounts.id.disableAutoSelect(); location.reload();};
   const saved=localStorage.getItem('adminToken');
   if(saved){
     try{
       const r=await fetch('/api/admin/me',{headers:{'x-admin-token':saved},cache:'no-store'});
-      if(r.ok){let p=null; try{p=JSON.parse(localStorage.getItem('ownerProfile')||'null');}catch(e){} showOwner(p); return;}
+      if(r.ok){let p=null; try{p=JSON.parse(localStorage.getItem('ownerProfile')||localStorage.getItem('customerProfile')||'null');}catch(e){} showUser(p,true); return;}
       localStorage.removeItem('adminToken'); localStorage.removeItem('ownerProfile');
     }catch(e){}
   }
+  let cust=null; try{cust=JSON.parse(localStorage.getItem('customerProfile')||'null');}catch(e){}
+  if(cust&&cust.email&&!cust.isOwner){showUser(cust,false); return;}
   if(window.google&&google.accounts&&google.accounts.id){
     google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:onGoogleCredential});
     google.accounts.id.renderButton(ownerEl('gSignIn'),{theme:'filled_black',size:'medium',text:'signin',shape:'pill',locale:'ar'});

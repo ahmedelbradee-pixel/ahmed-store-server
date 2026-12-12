@@ -160,6 +160,7 @@ function defaultDb() {
     packages: DEFAULT_PACKAGES,
     projects: DEFAULT_PROJECTS,
     orders: [],
+    customers: [],
     nextOrderId: 1,
     settings: {
       storeName: 'Ahmed El-Bradee',
@@ -441,23 +442,60 @@ app.post('/api/admin/login', async (req, res) => {
   }
   return res.status(401).json({ ok: false, error: 'كلمة السر غير صحيحة — تأكد إن الكيبورد إنجليزي وCaps Lock مقفول' });
 });
-// Admin: login with Google — owner account only. The Google ID token is
-// verified server-side with Google; only the owner's verified email gets
-// an admin session. Everyone else is refused, whatever the frontend shows.
+// Google sign-in: anyone can register/sign in with Google (their name and
+// email auto-fill the order form). The Google ID token is verified
+// server-side with Google. Only the owner's verified email additionally
+// gets an admin session, so the control panel appears for him alone.
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || '682080997570-0v9ng10vi9h045tts0k1i9rb7mp1h65u.apps.googleusercontent.com';
 const OWNER_EMAIL = (process.env.OWNER_EMAIL || 'ahmedelbradee@gmail.com').toLowerCase();
+async function verifyGoogleCredential(credential) {
+  const r = await fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(credential));
+  const info = await r.json().catch(() => ({}));
+  if (!r.ok || info.aud !== GOOGLE_CLIENT_ID) {
+    const e = new Error('تعذر التحقق من حساب جوجل'); e.status = 401; throw e;
+  }
+  if (info.email_verified !== 'true' && info.email_verified !== true) {
+    const e = new Error('الإيميل غير مؤكد'); e.status = 401; throw e;
+  }
+  return info;
+}
+app.post('/api/auth/google-login', async (req, res) => {
+  const credential = (req.body || {}).credential;
+  if (!credential) return res.status(400).json({ ok: false, error: 'بيانات تسجيل الدخول ناقصة' });
+  try {
+    const info = await verifyGoogleCredential(credential);
+    const email = String(info.email || '').toLowerCase();
+    const user = { name: info.name || '', email, picture: info.picture || '' };
+    const isOwner = email === OWNER_EMAIL;
+    // Remember registered customers so the owner can see who signed up.
+    if (!Array.isArray(db.customers)) db.customers = [];
+    const now = new Date().toISOString();
+    const existing = db.customers.find((c) => c.email === email);
+    if (existing) {
+      existing.name = user.name || existing.name;
+      existing.picture = user.picture || existing.picture;
+      existing.lastSeen = now;
+      existing.logins = (existing.logins || 1) + 1;
+    } else {
+      db.customers.push({ ...user, firstSeen: now, lastSeen: now, logins: 1 });
+    }
+    try { await saveDb(); } catch (e) { console.error('Failed to save customer:', e.message); }
+    const out = { ok: true, user, isOwner };
+    if (isOwner) {
+      out.token = newToken();
+      await storeSession(out.token);
+    }
+    return res.json(out);
+  } catch (e) {
+    console.error('Google login failed:', e.message);
+    return res.status(e.status || 500).json({ ok: false, error: e.status ? e.message : 'تعذر تسجيل الدخول بجوجل — حاول تاني' });
+  }
+});
 app.post('/api/admin/google-login', async (req, res) => {
   const credential = (req.body || {}).credential;
   if (!credential) return res.status(400).json({ ok: false, error: 'بيانات تسجيل الدخول ناقصة' });
   try {
-    const r = await fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(credential));
-    const info = await r.json().catch(() => ({}));
-    if (!r.ok || info.aud !== GOOGLE_CLIENT_ID) {
-      return res.status(401).json({ ok: false, error: 'تعذر التحقق من حساب جوجل' });
-    }
-    if (info.email_verified !== 'true' && info.email_verified !== true) {
-      return res.status(401).json({ ok: false, error: 'الإيميل غير مؤكد' });
-    }
+    const info = await verifyGoogleCredential(credential);
     if (String(info.email || '').toLowerCase() !== OWNER_EMAIL) {
       return res.status(403).json({ ok: false, error: 'الحساب ده مش حساب صاحب المتجر' });
     }
@@ -466,8 +504,12 @@ app.post('/api/admin/google-login', async (req, res) => {
     return res.json({ ok: true, token });
   } catch (e) {
     console.error('Google login failed:', e.message);
-    return res.status(500).json({ ok: false, error: 'تعذر تسجيل الدخول بجوجل — حاول تاني' });
+    return res.status(e.status || 500).json({ ok: false, error: e.status ? e.message : 'تعذر تسجيل الدخول بجوجل — حاول تاني' });
   }
+});
+// Admin: registered customers (people who signed in with Google)
+app.get('/api/admin/customers', requireAdmin, (req, res) => {
+  res.json({ ok: true, customers: [...(db.customers || [])].reverse() });
 });
 // Admin: is the saved session still valid? (store page checks before
 // showing the owner his control-panel button)

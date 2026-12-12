@@ -116,6 +116,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;text-align:center;co
 <section id="orderForm">
   <h2 id="orderTitle">تفاصيل المشروع <span class="gold-text">والطلب</span></h2>
   <p class="muted">الحقول اللي عليها <span class="required">*</span> هي الضرورية بس، عشان نسهّل على العميل.</p>
+  <p id="signedInNote" class="muted" style="display:none;color:var(--gold2);font-weight:700"></p>
   <form id="orderFormEl">
     <h3>١) بيانات العميل</h3>
     <label>الاسم الكامل <span class="required">*</span></label><input name="clientName" required>
@@ -272,11 +273,30 @@ document.getElementById('orderFormEl').addEventListener('submit',async(e)=>{
     const box=document.getElementById('confirmBox');
     box.style.display='block';
     box.innerHTML='<h3>✅ طلبك اتسجل برقم #'+j.orderNumber+'</h3><p>الإجمالي: <b>'+j.total.toLocaleString()+' جنيه</b> — العربون: <b>'+j.deposit.toLocaleString()+' جنيه</b> — الباقي: <b>'+(j.total-j.deposit).toLocaleString()+' جنيه</b></p><p>📱 هتواصل معاك على واتساب، والعربون بيتدفع بعد ما نتكلم ونتفق — مفيش دفع دلوقتي.</p><p><a class="btn" target="_blank" rel="noopener" href="https://wa.me/'+STORE.whatsappIntl+'?text='+msg+'">إرسال ملخص الطلب على واتساب</a> &nbsp; <a class="btn ghost" href="index.html">رجوع للمتجر</a></p>';
-    box.scrollIntoView({behavior:'smooth'}); clearCart(); renderCart(); e.target.reset();
+    box.scrollIntoView({behavior:'smooth'}); clearCart(); renderCart();
+    try{localStorage.setItem('customerDetails',JSON.stringify({clientName:body.clientName||'',phone:body.phone||'',whatsapp:body.whatsapp||'',email:body.email||'',city:body.city||'',brandName:body.brandName||'',brandActivity:body.brandActivity||''}));}catch(ex2){}
+    e.target.reset();
     document.getElementById('step3Box').classList.add('done');
     document.getElementById('step2Box').classList.remove('active'); document.getElementById('step2Box').classList.add('done');
   }catch(ex){err.textContent='تعذر الاتصال بالسيرفر — حاول تاني'; err.style.display='block';}
 });
+// Auto-fill the customer's data: from their Google sign-in on the store
+// page (name + email) and from their last order on this device
+// (phone, WhatsApp, city, brand) — so ordering again takes seconds.
+function autofillCustomer(){
+  const form=document.getElementById('orderFormEl'); if(!form)return;
+  let prof=null, det=null;
+  try{prof=JSON.parse(localStorage.getItem('customerProfile')||'null');}catch(e){}
+  try{det=JSON.parse(localStorage.getItem('customerDetails')||'null');}catch(e){}
+  const fill=(name,val)=>{const el=form.elements[name]; if(el&&val&&!el.value)el.value=val;};
+  if(det){fill('clientName',det.clientName); fill('phone',det.phone); fill('whatsapp',det.whatsapp); fill('email',det.email); fill('city',det.city); fill('brandName',det.brandName); fill('brandActivity',det.brandActivity);}
+  if(prof){fill('clientName',prof.name); fill('email',prof.email);}
+  if(prof&&prof.email){
+    const note=document.getElementById('signedInNote');
+    if(note){note.textContent='✅ مسجل دخولك كـ '+(prof.name||prof.email)+' — بياناتك اتملت تلقائياً، راجعها وكمّل الباقي.'; note.style.display='block';}
+  }
+}
+autofillCustomer();
 loadCart();
 loadStore();
 // Same as the store page: the order tab can stay open for days on a phone,

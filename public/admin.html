@@ -119,6 +119,7 @@ table{width:100%;border-collapse:collapse} th,td{border-bottom:1px solid var(--b
 <div id="panel" style="display:none">
   <div class="tabs">
     <button type="button" class="active" data-tab="orders">الطلبات</button>
+    <button type="button" data-tab="customers">العملاء المسجلين</button>
     <button type="button" data-tab="services">الخدمات والأسعار</button>
     <button type="button" data-tab="packages">الباقات والعروض</button>
     <button type="button" data-tab="projects">المشاريع</button>
@@ -134,6 +135,10 @@ table{width:100%;border-collapse:collapse} th,td{border-bottom:1px solid var(--b
     <div id="orderSummary"></div>
     <div class="filterbar" id="orderFilters"></div>
     <div id="ordersList"><p class="muted">جارِ التحميل...</p></div></div>
+
+  <div id="tab-customers" class="card" style="display:none"><h2>العملاء المسجلين</h2>
+    <p class="muted">الناس اللي سجلت دخولها بجوجل في المتجر — بياناتهم بتتملا لوحدها في صفحة الطلب.</p>
+    <div id="customersList"><p class="muted">جارِ التحميل...</p></div></div>
 
   <div id="tab-services" class="card" style="display:none"><h2>الخدمات والمنتجات</h2><p class="muted">عدّل الاسم أو السعر أو السعر قبل الخصم أو رابط الصورة، واحذف أي خدمة، أو ضيف منتج جديد — دوس حفظ والتعديل بيظهر فوراً في المتجر الرئيسي.</p><div id="servicesList"></div>
     <div class="addbox"><h3>➕ إضافة منتج / خدمة جديدة</h3>
@@ -230,8 +235,9 @@ document.getElementById('pw').addEventListener('keydown',e=>{if(e.key==='Enter')
 document.getElementById('logoutBtn').onclick=async()=>{try{await fetch('/api/admin/logout',{headers:{'x-admin-token':token}})}catch(e){} token=''; localStorage.removeItem('adminToken'); document.getElementById('panel').style.display='none'; document.getElementById('loginCard').style.display='block';};
 document.querySelectorAll('.tabs button[data-tab]').forEach(b=>{b.onclick=()=>{
   document.querySelectorAll('.tabs button[data-tab]').forEach(x=>x.classList.remove('active')); b.classList.add('active');
-  ['orders','services','packages','projects','settings','texts','password'].forEach(t=>document.getElementById('tab-'+t).style.display=t===b.dataset.tab?'block':'none');
+  ['orders','customers','services','packages','projects','settings','texts','password'].forEach(t=>document.getElementById('tab-'+t).style.display=t===b.dataset.tab?'block':'none');
   if(b.dataset.tab==='orders') loadOrders();
+  if(b.dataset.tab==='customers') loadCustomers();
 };});
 async function openPanel(){
   document.getElementById('loginCard').style.display='none'; document.getElementById('panel').style.display='block';
@@ -340,6 +346,22 @@ async function sendWaTest(){
   try{const r=await api('/api/admin/whatsapp-test',{method:'POST',body:JSON.stringify({})});
     showMsg(r.notified?'✅ اتبعتت رسالة تجريبية على واتساب — شوف موبايلك.':'❌ فشل الإرسال التجريبي: '+esc(r.reason||'غير معروف'),!!r.notified);
   }catch(e){showMsg(esc(e.message));}
+}
+async function loadCustomers(){
+  const box=document.getElementById('customersList');
+  try{
+    const r=await fetch('/api/admin/customers',{headers:{'x-admin-token':token},cache:'no-store'});
+    const j=await r.json();
+    const list=j.customers||[];
+    if(!list.length){box.innerHTML='<p class="muted">لسه مفيش حد سجل دخوله في المتجر.</p>'; return;}
+    box.innerHTML='<p class="muted">إجمالي المسجلين: <b>'+list.length+'</b></p>'+list.map(c=>
+      '<article class="order-card"><div class="order-head">'
+      +(c.picture?'<img src="'+esc(c.picture)+'" alt="" style="width:38px;height:38px;border-radius:50%">':'')
+      +'<h3>'+esc(c.name||'—')+'</h3><span class="muted" dir="ltr">'+esc(c.email)+'</span></div>'
+      +'<p class="muted">أول تسجيل: '+fmtDate(c.firstSeen)+' • آخر دخول: '+fmtDate(c.lastSeen)+' • مرات الدخول: '+(c.logins||1)+'</p>'
+      +'<p><a class="btn ghost" href="mailto:'+esc(c.email)+'">ابعت إيميل ✉️</a></p></article>'
+    ).join('');
+  }catch(e){box.innerHTML='<p class="muted">تعذر تحميل العملاء — حاول تاني.</p>';}
 }
 async function loadOrders(){
   try{const j=await api('/api/orders'); allOrders=j.orders||[]; renderOrders();
