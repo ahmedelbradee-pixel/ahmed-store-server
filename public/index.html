@@ -131,7 +131,8 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;text-align:center;co
     <div><b>21</b><span>خدمة متنوعة</span></div>
   </div>
   <p><a class="btn" href="#services">تصفّح الخدمات واطلب</a> &nbsp; <a class="btn ghost" id="behanceLink" href="https://www.behance.net/ahmedelbradee" target="_blank" rel="noopener">شوف البورتفوليو على Behance ↗</a></p>
-  <p><button class="btn ghost" id="installBtn" type="button" style="display:none">📲 ثبّت أبلكيشن المتجر على موبايلك</button></p>
+  <p><button class="btn ghost" id="installBtn" type="button">📲 ثبّت أبلكيشن المتجر على موبايلك</button></p>
+  <p class="muted" id="installHint" style="display:none;font-size:14px"></p>
 </section>
 
 <div class="steps" id="stepsBar">
@@ -216,11 +217,33 @@ window.addEventListener('load',()=>{let n=0; const t=setInterval(()=>{if((window
 </script>
 <script>
 // Store app (PWA): installable on the phone, same page and same data.
+// The install button is always visible; if the browser does not offer the
+// install prompt, it explains the manual steps instead.
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{});});}
 let deferredInstall=null;
-window.addEventListener('beforeinstallprompt',(e)=>{e.preventDefault(); deferredInstall=e; const b=document.getElementById('installBtn'); if(b)b.style.display='inline-block';});
-document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('installBtn'); if(!b)return; b.onclick=async()=>{if(!deferredInstall)return; deferredInstall.prompt(); const choice=await deferredInstall.userChoice.catch(()=>null); if(choice&&choice.outcome==='accepted')b.style.display='none'; deferredInstall=null;};});
-window.addEventListener('appinstalled',()=>{const b=document.getElementById('installBtn'); if(b)b.style.display='none';});
+window.addEventListener('beforeinstallprompt',(e)=>{e.preventDefault(); deferredInstall=e;});
+function installHintText(){
+  const ua=navigator.userAgent||'';
+  if(/iPhone|iPad|iPod/i.test(ua)) return 'على آيفون: افتح الموقع من سفاري، دوس زر المشاركة، واختار «إضافة إلى الشاشة الرئيسية».';
+  if(/Android/i.test(ua)) return 'دوس على ⋮ فوق في كروم، واختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».';
+  return 'دوس على أيقونة التثبيت في شريط العنوان، أو ⋮ واختار «تثبيت Ahmed El-Bradee».';
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  const b=document.getElementById('installBtn'); if(!b)return;
+  if(window.matchMedia('(display-mode: standalone)').matches){b.style.display='none'; return;}
+  b.onclick=async()=>{
+    if(deferredInstall){
+      deferredInstall.prompt();
+      const choice=await deferredInstall.userChoice.catch(()=>null);
+      if(choice&&choice.outcome==='accepted')b.style.display='none';
+      deferredInstall=null;
+    } else {
+      const h=document.getElementById('installHint');
+      h.textContent=installHintText(); h.style.display='block';
+    }
+  };
+});
+window.addEventListener('appinstalled',()=>{const b=document.getElementById('installBtn'); if(b)b.style.display='none'; const h=document.getElementById('installHint'); if(h){h.textContent='اتثبت ✅ هتلاقي أيقونة «البرادعي» على شاشة موبايلك.'; h.style.display='block';}});
 </script>
 <script>
 let STORE=null, cart=[], lang='ar', currentFilter='all';
