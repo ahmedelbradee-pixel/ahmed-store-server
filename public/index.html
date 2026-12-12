@@ -232,7 +232,16 @@ window.addEventListener('load',()=>{let n=0; const t=setInterval(()=>{if((window
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{});});}
 document.addEventListener('DOMContentLoaded',()=>{
   const b=document.getElementById('installBtn'); if(!b)return;
-  if(window.matchMedia('(display-mode: standalone)').matches){b.style.display='none'; return;}
+  // The download button shows in any browser (and in a home-screen
+  // shortcut); it hides only inside the Android app itself, which
+  // identifies itself through the android-app:// referrer.
+  let inApp=false;
+  try{
+    if(document.referrer.indexOf('android-app://com.ahmedelbradee.store')===0) sessionStorage.setItem('inElbradeeApp','1');
+    inApp=sessionStorage.getItem('inElbradeeApp')==='1';
+  }catch(e){}
+  if(inApp){b.style.display='none'; return;}
+  b.style.display='';
   b.addEventListener('click',()=>{
     const h=document.getElementById('installHint');
     h.textContent='بيتنزّل ملف الأبلكيشن دلوقتي 📲 بعد ما يخلص افتحه من «التنزيلات» ودوس تثبيت (أندرويد بس). لو طلب السماح بالتثبيت من مصدر غير معروف، اسمح له وكمّل.';
