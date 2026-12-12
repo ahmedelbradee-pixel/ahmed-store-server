@@ -482,9 +482,51 @@ async function subscribePush(askPermission){
   }catch(e){return false;}
 }
 window.subscribePush=subscribePush;
+// Native app push (Firebase): bell button registers the phone's FCM token
+// with the server; opening the app clears the icon badge number.
+function isNativeApp(){return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.PushNotifications);}
+async function registerNativePush(askPermission){
+  try{
+    const PN=Capacitor.Plugins.PushNotifications;
+    let perm=await PN.checkPermissions();
+    if(perm.receive!=='granted'&&askPermission)perm=await PN.requestPermissions();
+    if(perm.receive!=='granted')return false;
+    return await new Promise((resolve)=>{
+      let done=false;
+      PN.addListener('registration',async(t)=>{
+        try{
+          localStorage.setItem('fcmToken',t.value);
+          let email='';
+          try{const p=JSON.parse(localStorage.getItem('customerProfile')||'null'); if(p&&p.email)email=p.email;}catch(e){}
+          const headers={'Content-Type':'application/json'};
+          const at=localStorage.getItem('adminToken'); if(at)headers['x-admin-token']=at;
+          await fetch('/api/push/fcm-register',{method:'POST',headers,body:JSON.stringify({token:t.value,email})});
+          localStorage.setItem('fcmRegistered','1');
+        }catch(e){}
+        if(!done){done=true;resolve(true);}
+      });
+      PN.addListener('registrationError',()=>{if(!done){done=true;resolve(false);}});
+      PN.register().catch(()=>{if(!done){done=true;resolve(false);}});
+      setTimeout(()=>{if(!done){done=true;resolve(false);}},15000);
+    });
+  }catch(e){return false;}
+}
+async function clearNativeBadge(){
+  try{
+    if(Capacitor.Plugins.Badge)await Capacitor.Plugins.Badge.clear();
+    const t=localStorage.getItem('fcmToken');
+    if(t)fetch('/api/push/badge-clear',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:t})}).catch(()=>{});
+    if(Capacitor.Plugins.PushNotifications)await Capacitor.Plugins.PushNotifications.removeAllDeliveredNotifications();
+  }catch(e){}
+}
 if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(()=>{});}
 async function refreshPushBtn(){
   const b=document.getElementById('pushBtn'); if(!b)return;
+  if(isNativeApp()){
+    b.style.display='';
+    b.textContent=localStorage.getItem('fcmRegistered')?'🔔 الإشعارات مفعّلة':'🔔 فعّل الإشعارات';
+    return;
+  }
   if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){b.style.display='none'; return;}
   try{
     const reg=await navigator.serviceWorker.ready;
@@ -497,6 +539,16 @@ async function refreshPushBtn(){
 document.addEventListener('DOMContentLoaded',()=>{
   const b=document.getElementById('pushBtn'); if(!b)return;
   refreshPushBtn();
+  if(isNativeApp()){
+    clearNativeBadge();
+    if(localStorage.getItem('fcmRegistered'))registerNativePush(false).then(refreshPushBtn);
+    b.onclick=async()=>{
+      const ok=await registerNativePush(true);
+      await refreshPushBtn();
+      alert(ok?'تم تفعيل الإشعارات بنجاح 🔔 هيوصلك تنبيه مع كل طلب جديد وهيظهر رقم على أيقونة الأبلكيشن.':'تعذر تفعيل الإشعارات، تأكد إنك سمحت بيها من إعدادات الموبايل وحاول تاني.');
+    };
+    return;
+  }
   if('Notification' in window&&Notification.permission==='granted')subscribePush(false).then(refreshPushBtn);
   b.onclick=async()=>{
     if('Notification' in window&&Notification.permission==='denied'){

@@ -428,13 +428,115 @@ async function sendPush(filterFn, title, body, url) {
   } catch (e) { console.error('Push failed:', e.message); }
 }
 function notifyOwnerPush(title, body, url) {
-  return sendPush((s) => s.role === 'owner', title, body, url || '/admin.html');
+  return Promise.all([
+    sendPush((s) => s.role === 'owner', title, body, url || '/admin.html'),
+    sendFcm((t) => t.role === 'owner', title, body, url || '/admin.html'),
+  ]);
 }
 function notifyCustomerPush(email, title, body, url) {
   const em = String(email || '').trim().toLowerCase();
   if (!em) return Promise.resolve();
-  return sendPush((s) => s.email === em, title, body, url || '/');
+  return Promise.all([
+    sendPush((s) => s.email === em, title, body, url || '/'),
+    sendFcm((t) => t.email === em, title, body, url || '/'),
+  ]);
 }
+// ---------- Native app push (Firebase Cloud Messaging) ----------
+// Service-account JSON lives only in the FCM_SERVICE_ACCOUNT env var.
+// Each app install registers its FCM token with a role (owner/customer)
+// and email; badge counts ride along so the app icon shows a number
+// like WhatsApp until the app is opened.
+let fcmAccess = { token: null, expires: 0, projectId: null };
+async function fcmToken() {
+  if (fcmAccess.token && Date.now() < fcmAccess.expires - 60000) return fcmAccess;
+  const raw = process.env.FCM_SERVICE_ACCOUNT;
+  if (!raw) return null;
+  let sa;
+  try { sa = JSON.parse(raw); } catch (e) { console.error('FCM_SERVICE_ACCOUNT is not valid JSON'); return null; }
+  const now = Math.floor(Date.now() / 1000);
+  const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const unsigned = b64({ alg: 'RS256', typ: 'JWT' }) + '.' + b64({
+    iss: sa.client_email,
+    scope: 'https://www.googleapis.com/auth/firebase.messaging',
+    aud: 'https://oauth2.googleapis.com/token',
+    iat: now, exp: now + 3600,
+  });
+  const signer = crypto.createSign('RSA-SHA256');
+  signer.update(unsigned);
+  const jwt = unsigned + '.' + signer.sign(sa.private_key).toString('base64url');
+  const r = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: jwt }),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!j.access_token) { console.error('FCM auth failed:', r.status); return null; }
+  fcmAccess = { token: j.access_token, expires: Date.now() + (j.expires_in || 3600) * 1000, projectId: sa.project_id };
+  return fcmAccess;
+}
+async function sendFcm(filterFn, title, body, url) {
+  try {
+    if (!Array.isArray(db.fcmTokens) || !db.fcmTokens.length) return;
+    const auth = await fcmToken();
+    if (!auth) return;
+    let changed = false;
+    for (const t of [...db.fcmTokens]) {
+      if (!filterFn(t)) continue;
+      t.badge = (t.badge || 0) + 1;
+      changed = true;
+      try {
+        const r = await fetch(`https://fcm.googleapis.com/v1/projects/${auth.projectId}/messages:send`, {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + auth.token, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: {
+              token: t.token,
+              notification: { title, body },
+              data: { url: url || '/' },
+              android: { priority: 'high', notification: { notification_count: t.badge, channel_id: 'elbradee_default', default_sound: true } },
+            },
+          }),
+        });
+        if (r.status === 404 || r.status === 400) {
+          const j = await r.json().catch(() => ({}));
+          const code = j && j.error && j.error.status;
+          if (code === 'UNREGISTERED' || code === 'INVALID_ARGUMENT') {
+            db.fcmTokens = db.fcmTokens.filter((x) => x.token !== t.token);
+          }
+        }
+      } catch (e) { console.error('FCM send failed:', e.message); }
+    }
+    if (changed) { try { await saveDb(); } catch (e) {} }
+  } catch (e) { console.error('FCM failed:', e.message); }
+}
+app.post('/api/push/fcm-register', async (req, res) => {
+  const b = req.body || {};
+  const token = String(b.token || '').trim();
+  if (!token) return res.status(400).json({ ok: false, error: 'التوكن ناقص' });
+  const email = String(b.email || '').trim().toLowerCase();
+  const adminToken = req.headers['x-admin-token'] || String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+  const isOwner = adminToken ? !!(await sessionValid(adminToken)) : email === OWNER_EMAIL;
+  if (!Array.isArray(db.fcmTokens)) db.fcmTokens = [];
+  const now = new Date().toISOString();
+  const existing = db.fcmTokens.find((t) => t.token === token);
+  if (existing) {
+    existing.email = email || existing.email;
+    existing.role = isOwner ? 'owner' : 'customer';
+    existing.lastSeen = now;
+  } else {
+    db.fcmTokens.push({ token, email, role: isOwner ? 'owner' : 'customer', badge: 0, createdAt: now, lastSeen: now });
+  }
+  await saveDb();
+  res.json({ ok: true, role: isOwner ? 'owner' : 'customer' });
+});
+app.post('/api/push/badge-clear', async (req, res) => {
+  const token = String((req.body || {}).token || '').trim();
+  if (token && Array.isArray(db.fcmTokens)) {
+    const t = db.fcmTokens.find((x) => x.token === token);
+    if (t && t.badge) { t.badge = 0; await saveDb(); }
+  }
+  res.json({ ok: true });
+});
 app.get('/api/push/public-key', async (req, res) => {
   const v = await ensureVapid();
   if (!v) return res.status(503).json({ ok: false, error: 'الإشعارات غير متاحة حالياً' });
