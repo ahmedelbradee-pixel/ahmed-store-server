@@ -236,6 +236,41 @@ async function initOwnerLogin(){
   }
   let cust=null; try{cust=JSON.parse(localStorage.getItem('customerProfile')||'null');}catch(e){}
   if(cust&&cust.email&&!cust.isOwner){showUser(cust,false); return;}
+  // Inside the native app, Google sign-in opens in the system browser and
+  // deep-links back with a one-time code (Google blocks OAuth in WebViews).
+  const isNative=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+  if(isNative){
+    const host=ownerEl('gSignIn'); host.innerHTML='';
+    const btn=document.createElement('button');
+    btn.type='button'; btn.className='ghost'; btn.textContent='تسجيل الدخول بجوجل';
+    btn.onclick=async()=>{
+      try{await Capacitor.Plugins.Browser.open({url:location.origin+'/auth-app.html'});}
+      catch(e){location.href='/auth-app.html';}
+    };
+    host.appendChild(btn);
+    try{
+      Capacitor.Plugins.App.addListener('appUrlOpen',async(ev)=>{
+        try{
+          const u=new URL(ev.url);
+          const code=u.searchParams.get('code');
+          if(!code)return;
+          try{await Capacitor.Plugins.Browser.close();}catch(e){}
+          const r=await fetch('/api/auth/app-exchange',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});
+          const j=await r.json().catch(()=>({}));
+          if(j.ok&&j.user){
+            localStorage.setItem('customerProfile',JSON.stringify({name:j.user.name||'',email:j.user.email||'',picture:j.user.picture||'',isOwner:!!j.isOwner}));
+            if(j.isOwner&&j.token){
+              localStorage.setItem('adminToken',j.token);
+              localStorage.setItem('ownerProfile',JSON.stringify({name:j.user.name||'',picture:j.user.picture||''}));
+            }
+            showUser(j.user,!!j.isOwner);
+            ownerMsg(j.isOwner?'مرحباً أحمد، لوحة التحكم متاحة في الأعلى':'تم تسجيل دخولك بنجاح، أهلاً بيك في Elbradee Store');
+          }else ownerMsg(j.error||'تعذر تسجيل الدخول');
+        }catch(e){ownerMsg('تعذر تسجيل الدخول — حاول تاني');}
+      });
+    }catch(e){}
+    return;
+  }
   if(window.google&&google.accounts&&google.accounts.id){
     google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:onGoogleCredential});
     google.accounts.id.renderButton(ownerEl('gSignIn'),{theme:'filled_black',size:'medium',text:'signin',shape:'pill',locale:'ar'});
@@ -258,12 +293,13 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(document.referrer.indexOf('android-app://com.ahmedelbradee.store')===0) sessionStorage.setItem('inElbradeeApp','1');
     inApp=sessionStorage.getItem('inElbradeeApp')==='1';
   }catch(e){}
+  if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())inApp=true;
   if(inApp){b.style.display='none';}
   else{b.style.display='';}
   // App look inside the Android app and the installed shortcut; the
   // browser website keeps its normal layout. Same store, same account,
   // same data — like WhatsApp and WhatsApp Web.
-  if(inApp||window.matchMedia('(display-mode: standalone)').matches){
+  if(inApp||window.matchMedia('(display-mode: standalone)').matches||(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())){
     document.body.classList.add('app-mode');
   }
   const tabHome=document.getElementById('tabHome');

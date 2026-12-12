@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تسجيل الدخول — Elbradee Store</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" sizes="512x512" href="/favicon-512.png">
+<style>
+body{margin:0;background:#160406;color:#f5ead6;font-family:'Segoe UI',Tahoma,Arial,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh}
+.card{text-align:center;padding:36px 24px;max-width:380px}
+.card img{width:110px;height:110px;border-radius:26px}
+h1{font-size:24px;margin:16px 0 6px}
+p{color:#cbbfa5;line-height:1.8}
+#gBtn{display:flex;justify-content:center;margin-top:20px}
+#msg{color:#ff9a9a;font-weight:700;min-height:24px}
+a.btn{display:none;margin-top:18px;background:#c8102e;color:#fff;text-decoration:none;font-weight:800;padding:13px 26px;border-radius:999px}
+</style>
+</head>
+<body>
+<main class="card">
+<img src="/favicon-512.png" alt="Elbradee Store">
+<h1>تسجيل الدخول إلى Elbradee Store</h1>
+<p>سجّل دخولك بحساب جوجل، وبعدها هترجع للأبلكيشن تلقائياً.</p>
+<div id="gBtn"></div>
+<p id="msg"></p>
+<a class="btn" id="backBtn" href="#">الرجوع إلى الأبلكيشن</a>
+</main>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+const GOOGLE_CLIENT_ID='682080997570-0v9ng10vi9h045tts0k1i9rb7mp1h65u.apps.googleusercontent.com';
+async function onCredential(resp){
+  const msg=document.getElementById('msg');
+  msg.style.color='#cbbfa5'; msg.textContent='جارِ تسجيل الدخول...';
+  try{
+    const r=await fetch('/api/auth/app-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({credential:resp.credential})});
+    const j=await r.json().catch(()=>({}));
+    if(j.ok&&j.code){
+      const link='elbradeestore://auth?code='+encodeURIComponent(j.code);
+      const b=document.getElementById('backBtn');
+      b.href=link; b.style.display='inline-block';
+      msg.style.color='#9fe6a8'; msg.textContent='تم تسجيل الدخول بنجاح ✅';
+      location.href=link;
+    }else{
+      msg.style.color='#ff9a9a'; msg.textContent=j.error||'تعذر تسجيل الدخول، حاول تاني.';
+    }
+  }catch(e){
+    msg.style.color='#ff9a9a'; msg.textContent='تعذر الاتصال بالسيرفر، حاول تاني.';
+  }
+}
+window.addEventListener('load',()=>{
+  let n=0;
+  const t=setInterval(()=>{
+    if(window.google&&google.accounts&&google.accounts.id){
+      clearInterval(t);
+      google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:onCredential});
+      google.accounts.id.renderButton(document.getElementById('gBtn'),{theme:'filled_black',size:'large',text:'signin_with',shape:'pill',locale:'ar'});
+    }else if(++n>40){clearInterval(t);}
+  },300);
+});
+</script>
+</body>
+</html>

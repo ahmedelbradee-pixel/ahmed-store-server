@@ -163,6 +163,7 @@ function defaultDb() {
     customers: [],
     pushSubscriptions: [],
     vapid: null,
+    appAuthCodes: [],
     nextOrderId: 1,
     settings: {
       storeName: 'Ahmed El-Bradee',
@@ -590,6 +591,71 @@ app.post('/api/auth/google-login', async (req, res) => {
     console.error('Google login failed:', e.message);
     return res.status(e.status || 500).json({ ok: false, error: e.status ? e.message : 'تعذر تسجيل الدخول بجوجل — حاول تاني' });
   }
+});
+// Native app sign-in: Google blocks OAuth inside embedded WebViews, so the
+// app opens the sign-in page in the system browser; after Google sign-in
+// the page gets a one-time code (5 minutes, single use, stored hashed)
+// and deep-links back into the app, which exchanges it for the profile
+// (and an admin session for the owner).
+app.post('/api/auth/app-code', async (req, res) => {
+  const credential = (req.body || {}).credential;
+  if (!credential) return res.status(400).json({ ok: false, error: 'بيانات تسجيل الدخول ناقصة' });
+  try {
+    const info = await verifyGoogleCredential(credential);
+    const email = String(info.email || '').toLowerCase();
+    const user = { name: info.name || '', email, picture: info.picture || '' };
+    const isOwner = email === OWNER_EMAIL;
+    if (!Array.isArray(db.customers)) db.customers = [];
+    const now = new Date().toISOString();
+    const existing = db.customers.find((c) => c.email === email);
+    const isNewCustomer = !existing;
+    if (existing) {
+      existing.name = user.name || existing.name;
+      existing.picture = user.picture || existing.picture;
+      existing.lastSeen = now;
+      existing.logins = (existing.logins || 1) + 1;
+    } else {
+      db.customers.push({ ...user, firstSeen: now, lastSeen: now, logins: 1 });
+    }
+    if (!Array.isArray(db.appAuthCodes)) db.appAuthCodes = [];
+    const cutoff = Date.now() - 10 * 60 * 1000;
+    db.appAuthCodes = db.appAuthCodes.filter((c) => !c.used && c.createdAt > cutoff);
+    const code = crypto.randomBytes(24).toString('hex');
+    db.appAuthCodes.push({
+      codeHash: crypto.createHash('sha256').update(code).digest('hex'),
+      ...user, isOwner, used: false, createdAt: Date.now(),
+    });
+    try { await saveDb(); } catch (e) { console.error('Failed to save app auth code:', e.message); }
+    if (isNewCustomer && !isOwner) {
+      await notifyOwnerPush('عميل جديد سجّل في المتجر 👤', (user.name || email) + ' — ' + email, '/admin.html');
+    }
+    return res.json({ ok: true, code });
+  } catch (e) {
+    console.error('App code failed:', e.message);
+    return res.status(e.status || 500).json({ ok: false, error: e.status ? e.message : 'تعذر تسجيل الدخول بجوجل — حاول تاني' });
+  }
+});
+app.post('/api/auth/app-exchange', async (req, res) => {
+  const code = String((req.body || {}).code || '');
+  if (!code) return res.status(400).json({ ok: false, error: 'الكود ناقص' });
+  const hash = crypto.createHash('sha256').update(code).digest('hex');
+  if (!Array.isArray(db.appAuthCodes)) db.appAuthCodes = [];
+  const entry = db.appAuthCodes.find((c) => c.codeHash === hash);
+  if (!entry || entry.used || Date.now() - entry.createdAt > 5 * 60 * 1000) {
+    return res.status(401).json({ ok: false, error: 'الكود انتهت صلاحيته — سجّل دخولك تاني' });
+  }
+  entry.used = true;
+  try { await saveDb(); } catch (e) {}
+  const out = {
+    ok: true,
+    user: { name: entry.name || '', email: entry.email, picture: entry.picture || '' },
+    isOwner: !!entry.isOwner,
+  };
+  if (entry.isOwner) {
+    out.token = newToken();
+    await storeSession(out.token);
+  }
+  return res.json(out);
 });
 app.post('/api/admin/google-login', async (req, res) => {
   const credential = (req.body || {}).credential;
