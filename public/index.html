@@ -150,8 +150,51 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;text-align:center;co
   <div class="serif" style="color:var(--gold2);font-size:18px">AE • AHMED EL-BRADEE</div>
   <p>أحمد البرادعي — جرافيك ديزاينر • 7 سنين خبرة</p>
   <p><a href="https://www.behance.net/ahmedelbradee" target="_blank" rel="noopener">Behance: behance.net/ahmedelbradee</a></p>
+  <div id="ownerArea">
+    <p class="muted" id="ownerLabel" style="font-size:12px;margin:16px 0 6px">دخول صاحب المتجر</p>
+    <div id="gSignIn" style="display:flex;justify-content:center"></div>
+    <p class="muted" id="ownerMsg" style="font-size:13px;display:none"></p>
+    <p><a id="adminBtn" class="btn" href="/admin.html" style="display:none">⚙️ لوحة التحكم</a></p>
+  </div>
 </footer>
 <div class="cartbar" id="cartBar"><span id="cartBarText"></span><button type="button" id="goOrder">كمّل الطلب ←</button></div>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+// Owner sign-in: the control-panel button appears only after the server
+// verifies the Google account is the store owner's. Clients see nothing
+// but a small sign-in button in the footer.
+const GOOGLE_CLIENT_ID='682080997570-0v9ng10vi9h045tts0k1i9rb7mp1h65u.apps.googleusercontent.com';
+function ownerShowPanel(msg){
+  document.getElementById('adminBtn').style.display='inline-block';
+  document.getElementById('gSignIn').style.display='none';
+  document.getElementById('ownerLabel').style.display='none';
+  if(msg){const m=document.getElementById('ownerMsg'); m.style.display='block'; m.textContent=msg;}
+}
+async function onGoogleCredential(resp){
+  const m=document.getElementById('ownerMsg');
+  try{
+    const r=await fetch('/api/admin/google-login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({credential:resp.credential})});
+    const j=await r.json().catch(()=>({}));
+    if(j.ok&&j.token){localStorage.setItem('adminToken',j.token); ownerShowPanel('أهلاً يا أحمد 👋 دوس «لوحة التحكم» عشان تدخل الباك إند.');}
+    else{m.style.display='block'; m.textContent=j.error||'تعذر تسجيل الدخول';}
+  }catch(e){m.style.display='block'; m.textContent='تعذر الاتصال بالسيرفر — حاول تاني';}
+}
+async function initOwnerLogin(){
+  const saved=localStorage.getItem('adminToken');
+  if(saved){
+    try{
+      const r=await fetch('/api/admin/me',{headers:{'x-admin-token':saved},cache:'no-store'});
+      if(r.ok){ownerShowPanel(''); return;}
+      localStorage.removeItem('adminToken');
+    }catch(e){}
+  }
+  if(window.google&&google.accounts&&google.accounts.id){
+    google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:onGoogleCredential});
+    google.accounts.id.renderButton(document.getElementById('gSignIn'),{theme:'filled_black',size:'medium',text:'signin_with',shape:'pill',locale:'ar'});
+  }
+}
+window.addEventListener('load',()=>{let n=0; const t=setInterval(()=>{if((window.google&&google.accounts)||++n>25){clearInterval(t); initOwnerLogin();}},300);});
+</script>
 <script>
 let STORE=null, cart=[], lang='ar', currentFilter='all';
 const I18N={

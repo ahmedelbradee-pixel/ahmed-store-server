@@ -429,6 +429,37 @@ app.post('/api/admin/login', async (req, res) => {
   }
   return res.status(401).json({ ok: false, error: 'كلمة السر غير صحيحة — تأكد إن الكيبورد إنجليزي وCaps Lock مقفول' });
 });
+// Admin: login with Google — owner account only. The Google ID token is
+// verified server-side with Google; only the owner's verified email gets
+// an admin session. Everyone else is refused, whatever the frontend shows.
+const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || '682080997570-0v9ng10vi9h045tts0k1i9rb7mp1h65u.apps.googleusercontent.com';
+const OWNER_EMAIL = (process.env.OWNER_EMAIL || 'ahmedelbradee@gmail.com').toLowerCase();
+app.post('/api/admin/google-login', async (req, res) => {
+  const credential = (req.body || {}).credential;
+  if (!credential) return res.status(400).json({ ok: false, error: 'بيانات تسجيل الدخول ناقصة' });
+  try {
+    const r = await fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(credential));
+    const info = await r.json().catch(() => ({}));
+    if (!r.ok || info.aud !== GOOGLE_CLIENT_ID) {
+      return res.status(401).json({ ok: false, error: 'تعذر التحقق من حساب جوجل' });
+    }
+    if (info.email_verified !== 'true' && info.email_verified !== true) {
+      return res.status(401).json({ ok: false, error: 'الإيميل غير مؤكد' });
+    }
+    if (String(info.email || '').toLowerCase() !== OWNER_EMAIL) {
+      return res.status(403).json({ ok: false, error: 'الحساب ده مش حساب صاحب المتجر' });
+    }
+    const token = newToken();
+    await storeSession(token);
+    return res.json({ ok: true, token });
+  } catch (e) {
+    console.error('Google login failed:', e.message);
+    return res.status(500).json({ ok: false, error: 'تعذر تسجيل الدخول بجوجل — حاول تاني' });
+  }
+});
+// Admin: is the saved session still valid? (store page checks before
+// showing the owner his control-panel button)
+app.get('/api/admin/me', requireAdmin, (req, res) => res.json({ ok: true }));
 app.get('/api/admin/logout', async (req, res) => {
   const token = req.headers['x-admin-token'] || (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
   if (token) await dropSession(token);
