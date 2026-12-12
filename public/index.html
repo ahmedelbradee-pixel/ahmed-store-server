@@ -100,6 +100,15 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;text-align:center;co
 #installBtn{padding:8px 12px;white-space:nowrap}
 #installHint{background:#1d1808;border-bottom:1px solid var(--gold);color:var(--gold2);text-align:center;padding:10px 16px;font-weight:700}
 @media(max-width:720px){#installBtn{padding:7px 10px;font-size:14px}}
+/* App mode (inside the Android app / installed shortcut): bottom tab bar
+   like a native app. The website in a browser keeps its normal layout. */
+#appTabBar{display:none}
+body.app-mode{padding-bottom:76px}
+body.app-mode #appTabBar{display:flex;position:fixed;bottom:0;right:0;left:0;z-index:30;background:rgba(16,4,6,.97);border-top:1px solid var(--gold);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+#appTabBar a,#appTabBar button{flex:1;background:none;border:none;color:var(--text);text-decoration:none;text-align:center;font-size:12px;font-weight:700;padding:6px 2px;cursor:pointer;font-family:inherit}
+#appTabBar .tab-ico{display:block;font-size:21px;line-height:1.25}
+#appTabBar a:active,#appTabBar button:active{color:var(--gold2)}
+body.app-mode .cartbar{bottom:76px}
 </style>
 </head>
 <body>
@@ -173,6 +182,13 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;text-align:center;co
   <p><a href="https://www.behance.net/ahmedelbradee" target="_blank" rel="noopener">Behance: behance.net/ahmedelbradee</a> &nbsp;•&nbsp; <a href="/privacy.html">سياسة الخصوصية</a></p>
 </footer>
 <div class="cartbar" id="cartBar"><span id="cartBarText"></span><button type="button" id="goOrder">كمّل الطلب ←</button></div>
+<nav id="appTabBar">
+  <a href="#" id="tabHome"><span class="tab-ico">🏠</span>الرئيسية</a>
+  <a href="#services"><span class="tab-ico">🎨</span>الخدمات</a>
+  <a href="#packages"><span class="tab-ico">📦</span>الباقات</a>
+  <button type="button" id="tabCart"><span class="tab-ico">🛒</span>السلة (<span id="tabCartCount">0</span>)</button>
+  <button type="button" id="tabAccount"><span class="tab-ico">👤</span>حسابي</button>
+</nav>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 // Registration / sign-in at the top of the store: anyone can sign in with
@@ -242,8 +258,20 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(document.referrer.indexOf('android-app://com.ahmedelbradee.store')===0) sessionStorage.setItem('inElbradeeApp','1');
     inApp=sessionStorage.getItem('inElbradeeApp')==='1';
   }catch(e){}
-  if(inApp){b.style.display='none'; return;}
-  b.style.display='';
+  if(inApp){b.style.display='none';}
+  else{b.style.display='';}
+  // App look inside the Android app and the installed shortcut; the
+  // browser website keeps its normal layout. Same store, same account,
+  // same data — like WhatsApp and WhatsApp Web.
+  if(inApp||window.matchMedia('(display-mode: standalone)').matches){
+    document.body.classList.add('app-mode');
+  }
+  const tabHome=document.getElementById('tabHome');
+  if(tabHome)tabHome.onclick=(e)=>{e.preventDefault(); window.scrollTo({top:0,behavior:'smooth'});};
+  const tabCart=document.getElementById('tabCart');
+  if(tabCart)tabCart.onclick=()=>{location.href='order.html';};
+  const tabAccount=document.getElementById('tabAccount');
+  if(tabAccount)tabAccount.onclick=()=>{window.scrollTo({top:0,behavior:'smooth'});};
   b.addEventListener('click',()=>{
     const h=document.getElementById('installHint');
     h.textContent='بيتنزّل ملف الأبلكيشن دلوقتي 📲 بعد ما يخلص افتحه من «التنزيلات» ودوس تثبيت (أندرويد بس). لو طلب السماح بالتثبيت من مصدر غير معروف، اسمح له وكمّل.';
@@ -335,6 +363,7 @@ function addToCart(id){const ex=cart.find(i=>i.id===id); if(ex) ex.qty++; else c
 function cartTotal(){let tot=0; const by=new Map([...STORE.services,...STORE.packages].map(x=>[x.id,x])); cart.forEach(i=>{const f=by.get(i.id); if(f) tot+=f.price*i.qty}); return tot;}
 function renderCart(){
   document.getElementById('cartCount').textContent=cart.reduce((a,i)=>a+i.qty,0);
+  const tc=document.getElementById('tabCartCount'); if(tc)tc.textContent=cart.reduce((a,i)=>a+i.qty,0);
   const bar=document.getElementById('cartBar');
   if(cart.length){bar.style.display='flex'; document.getElementById('cartBarText').textContent='السلة: '+cartTotal().toLocaleString()+' جنيه — '+cart.reduce((a,i)=>a+i.qty,0)+' خدمة';} else bar.style.display='none';
 }
