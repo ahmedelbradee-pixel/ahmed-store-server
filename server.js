@@ -33,6 +33,18 @@ const DATA_FILE = path.join(__dirname, 'data.json');
 const DEFAULT_ADMIN_HASH = 'a7f3c9e2b8d14f6a$a2e17e14686d7eefccf8b0f110dee165524dc00cee80eb76153f5edf56aaced5';
 
 app.use(express.json({ limit: '1mb' }));
+// Digital Asset Links: proves the Elbradee Store Android app and this site
+// belong to the same owner, so the app opens full-screen with no browser bar.
+app.get('/.well-known/assetlinks.json', (req, res) => {
+  res.json([{
+    relation: ['delegate_permission/common.handle_all_urls'],
+    target: {
+      namespace: 'android_app',
+      package_name: 'com.ahmedelbradee.store',
+      sha256_cert_fingerprints: ['00:11:86:87:1C:F4:28:8D:D5:8B:36:37:24:AC:34:A0:C4:F4:B7:12:97:CE:21:3C:90:46:3B:D4:D5:08:78:8D'],
+    },
+  }]);
+});
 // HTML pages are never cached, so the admin panel (and the store) can never
 // show a stale copy after an update.
 app.use(express.static(path.join(__dirname, 'public'), {
