@@ -41,7 +41,7 @@ app.get('/.well-known/assetlinks.json', (req, res) => {
     target: {
       namespace: 'android_app',
       package_name: 'com.ahmedelbradee.store',
-      sha256_cert_fingerprints: ['BB:B4:E5:F0:D4:53:1A:B6:B8:BD:7F:5C:C7:04:53:20:C8:84:B4:63:C6:D8:CA:F1:C9:69:E2:4E:E8:F0:60:BC'],
+      sha256_cert_fingerprints: ['24:DE:E0:6C:2F:51:2C:DA:59:3F:79:5E:C3:65:78:52:FB:EA:4C:19:26:6B:60:18:7F:3A:77:C7:D8:3C:F1:63'],
     },
   }]);
 });
