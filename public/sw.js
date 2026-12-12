@@ -1,7 +1,7 @@
 // Ahmed El-Bradee store app (PWA) service worker.
 // Online always wins: pages and API are network-first so prices and orders
 // are never stale. The cache is only an offline fallback plus static icons.
-const CACHE = 'ae-store-v3';
+const CACHE = 'ae-store-v4';
 const STATIC = ['/favicon-192.png', '/favicon-512.png', '/apple-touch-icon.png', '/favicon.ico', '/site.webmanifest', '/og-image.jpg'];
 
 self.addEventListener('install', (e) => {
@@ -46,5 +46,34 @@ self.addEventListener('fetch', (e) => {
       }
       return r;
     }))
+  );
+});
+
+// Push notifications: new orders/customers for the owner, order updates
+// for the customer.
+self.addEventListener('push', (e) => {
+  let data = {};
+  try { data = e.data ? e.data.json() : {}; } catch (err) {}
+  const title = data.title || 'Elbradee Store';
+  e.waitUntil(self.registration.showNotification(title, {
+    body: data.body || '',
+    icon: '/favicon-192.png',
+    badge: '/favicon-192.png',
+    dir: 'rtl',
+    lang: 'ar',
+    data: { url: data.url || '/' },
+  }));
+});
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || '/';
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+      for (const c of clients) {
+        if ('focus' in c) { c.navigate(url); return c.focus(); }
+      }
+      return self.clients.openWindow(url);
+    })
   );
 });

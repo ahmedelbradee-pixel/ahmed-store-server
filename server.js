@@ -161,6 +161,8 @@ function defaultDb() {
     projects: DEFAULT_PROJECTS,
     orders: [],
     customers: [],
+    pushSubscriptions: [],
+    vapid: null,
     nextOrderId: 1,
     settings: {
       storeName: 'Ahmed El-Bradee',
@@ -352,6 +354,94 @@ async function requireAdmin(req, res, next) {
   return res.status(401).json({ ok: false, error: 'غير مصرّح — سجّل دخول لوحة التحكم أولاً' });
 }
 
+// ---------- push notifications (Web Push / VAPID) ----------
+// The owner gets a notification for every new order and new registered
+// customer. A customer who enabled notifications in the app/browser gets
+// one when his order starts, is delivered, is cancelled, or gets a new
+// revision round. VAPID keys are generated once and kept in the database;
+// only the public key ever leaves the server.
+let webpush = null;
+try { webpush = require('web-push'); } catch (e) { console.error('web-push not available:', e.message); }
+async function ensureVapid() {
+  if (!webpush) return null;
+  if (!db.vapid || !db.vapid.publicKey || !db.vapid.privateKey) {
+    db.vapid = webpush.generateVAPIDKeys();
+    try { await saveDb(); } catch (e) { console.error('Failed to save VAPID keys:', e.message); }
+  }
+  webpush.setVapidDetails('mailto:ahmedelbradee@gmail.com', db.vapid.publicKey, db.vapid.privateKey);
+  return db.vapid;
+}
+async function sendPush(filterFn, title, body, url) {
+  try {
+    if (!await ensureVapid()) return;
+    if (!Array.isArray(db.pushSubscriptions)) db.pushSubscriptions = [];
+    const payload = JSON.stringify({ title, body, url: url || '/' });
+    let changed = false;
+    for (const sub of [...db.pushSubscriptions]) {
+      if (!filterFn(sub)) continue;
+      try {
+        await webpush.sendNotification({ endpoint: sub.endpoint, keys: sub.keys }, payload);
+      } catch (e) {
+        if (e.statusCode === 404 || e.statusCode === 410) {
+          db.pushSubscriptions = db.pushSubscriptions.filter((s) => s.endpoint !== sub.endpoint);
+          changed = true;
+        } else {
+          console.error('Push send failed:', e.statusCode || e.message);
+        }
+      }
+    }
+    if (changed) { try { await saveDb(); } catch (e) {} }
+  } catch (e) { console.error('Push failed:', e.message); }
+}
+function notifyOwnerPush(title, body, url) {
+  return sendPush((s) => s.role === 'owner', title, body, url || '/admin.html');
+}
+function notifyCustomerPush(email, title, body, url) {
+  const em = String(email || '').trim().toLowerCase();
+  if (!em) return Promise.resolve();
+  return sendPush((s) => s.email === em, title, body, url || '/');
+}
+app.get('/api/push/public-key', async (req, res) => {
+  const v = await ensureVapid();
+  if (!v) return res.status(503).json({ ok: false, error: 'الإشعارات غير متاحة حالياً' });
+  res.json({ ok: true, publicKey: v.publicKey });
+});
+app.post('/api/push/subscribe', async (req, res) => {
+  const b = req.body || {};
+  const sub = b.subscription || {};
+  if (!sub.endpoint || !sub.keys || !sub.keys.p256dh || !sub.keys.auth) {
+    return res.status(400).json({ ok: false, error: 'بيانات الاشتراك ناقصة' });
+  }
+  const token = req.headers['x-admin-token'] || '';
+  const isOwner = token ? await sessionValid(token) : false;
+  const email = String(b.email || '').trim().toLowerCase();
+  if (!Array.isArray(db.pushSubscriptions)) db.pushSubscriptions = [];
+  const now = new Date().toISOString();
+  const existing = db.pushSubscriptions.find((s) => s.endpoint === sub.endpoint);
+  if (existing) {
+    existing.keys = sub.keys;
+    if (email) existing.email = email;
+    if (isOwner) existing.role = 'owner';
+    else if (!existing.role) existing.role = 'customer';
+    existing.lastSeen = now;
+  } else {
+    db.pushSubscriptions.push({
+      endpoint: sub.endpoint, keys: sub.keys, email,
+      role: isOwner ? 'owner' : 'customer', createdAt: now, lastSeen: now,
+    });
+  }
+  try { await saveDb(); } catch (e) { return res.status(500).json({ ok: false, error: 'تعذر حفظ الاشتراك' }); }
+  res.json({ ok: true, role: isOwner ? 'owner' : 'customer' });
+});
+app.post('/api/push/unsubscribe', async (req, res) => {
+  const endpoint = (req.body || {}).endpoint;
+  if (endpoint && Array.isArray(db.pushSubscriptions)) {
+    db.pushSubscriptions = db.pushSubscriptions.filter((s) => s.endpoint !== endpoint);
+    try { await saveDb(); } catch (e) {}
+  }
+  res.json({ ok: true });
+});
+
 // ---------- API ----------
 // Public store data — the single source of truth. Frontend loads this on every page load.
 app.get('/api/store', (req, res) => {
@@ -429,6 +519,12 @@ app.post('/api/orders', async (req, res) => {
   order.notifiedAt = notify.sent ? new Date().toISOString() : null;
   if (!notify.sent) order.notifyError = notify.reason;
   try { await saveDb(); } catch (e) { console.error('Failed to save notification status:', e.message); }
+  // Push notification to the owner's phone/app — never fails the order.
+  await notifyOwnerPush(
+    'طلب جديد #' + order.orderNumber + ' 🛒',
+    order.clientName + ' — الإجمالي ' + total.toLocaleString('en-US') + ' جنيه، العربون ' + deposit.toLocaleString('en-US') + ' جنيه',
+    '/admin.html'
+  );
   res.json({ ok: true, id: order.id, orderNumber: order.orderNumber, total, deposit, remaining: order.remaining, notified: order.notified });
 });
 
@@ -471,6 +567,7 @@ app.post('/api/auth/google-login', async (req, res) => {
     if (!Array.isArray(db.customers)) db.customers = [];
     const now = new Date().toISOString();
     const existing = db.customers.find((c) => c.email === email);
+    const isNewCustomer = !existing;
     if (existing) {
       existing.name = user.name || existing.name;
       existing.picture = user.picture || existing.picture;
@@ -480,6 +577,9 @@ app.post('/api/auth/google-login', async (req, res) => {
       db.customers.push({ ...user, firstSeen: now, lastSeen: now, logins: 1 });
     }
     try { await saveDb(); } catch (e) { console.error('Failed to save customer:', e.message); }
+    if (isNewCustomer && !isOwner) {
+      await notifyOwnerPush('عميل جديد سجّل في المتجر 👤', (user.name || email) + ' — ' + email, '/admin.html');
+    }
     const out = { ok: true, user, isOwner };
     if (isOwner) {
       out.token = newToken();
@@ -564,9 +664,29 @@ app.post('/api/admin/orders/:id', requireAdmin, async (req, res) => {
   const order = db.orders.find((o) => o.id === id);
   if (!order) return res.status(404).json({ ok: false, error: 'الطلب غير موجود' });
   const b = req.body || {};
+  const oldStatus = order.status;
+  const oldRevisions = order.revisions || 0;
   if (typeof b.status === 'string') order.status = b.status;
   if (Number.isInteger(b.revisions)) order.revisions = b.revisions;
   try { await saveDb(); } catch (e) { return res.status(500).json({ ok: false, error: 'تعذر الحفظ — حاول تاني' }); }
+  // Notify the customer in the app/browser when his order moves.
+  if (order.status !== oldStatus) {
+    const msgs = {
+      in_progress: ['بدأنا الشغل في طلبك #' + order.orderNumber + ' 🔧', 'طلبك دخل مرحلة التنفيذ، وهنبلغك أول ما يجهز.'],
+      delivered: ['طلبك #' + order.orderNumber + ' جاهز ✅', 'تم تسليم طلبك بنجاح. شكراً لثقتك في Elbradee Store.'],
+      cancelled: ['تم إلغاء طلبك #' + order.orderNumber, 'لو عندك أي استفسار، تواصل معانا على واتساب.'],
+      new: ['طلبك #' + order.orderNumber + ' قيد المراجعة', 'هنبدأ الشغل فيه قريباً إن شاء الله.'],
+    };
+    const m = msgs[order.status];
+    if (m) await notifyCustomerPush(order.email, m[0], m[1], '/');
+  } else if (order.revisions !== oldRevisions) {
+    await notifyCustomerPush(
+      order.email,
+      'تحديث على طلبك #' + order.orderNumber,
+      'تم تسجيل جولة تعديلات رقم ' + order.revisions + ' على طلبك.',
+      '/'
+    );
+  }
   res.json({ ok: true, order });
 });
 // Admin: delete an order permanently (only the owner, from the panel)

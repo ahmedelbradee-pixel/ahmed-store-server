@@ -272,7 +272,9 @@ document.getElementById('orderFormEl').addEventListener('submit',async(e)=>{
     const msg='طلب جديد #'+j.orderNumber+'%0Aالاسم: '+encodeURIComponent(body.clientName||'')+'%0Aالهاتف: '+encodeURIComponent(body.phone||'')+'%0A'+encodeURIComponent(lines)+'%0Aالإجمالي: '+j.total+' جنيه%0Aالعربون: '+j.deposit+' جنيه%0Aوصف المشروع: '+encodeURIComponent(body.projectDesc||'');
     const box=document.getElementById('confirmBox');
     box.style.display='block';
-    box.innerHTML='<h3>✅ طلبك اتسجل برقم #'+j.orderNumber+'</h3><p>الإجمالي: <b>'+j.total.toLocaleString()+' جنيه</b> — العربون: <b>'+j.deposit.toLocaleString()+' جنيه</b> — الباقي: <b>'+(j.total-j.deposit).toLocaleString()+' جنيه</b></p><p>📱 هتواصل معاك على واتساب، والعربون بيتدفع بعد ما نتكلم ونتفق — مفيش دفع دلوقتي.</p><p><a class="btn" target="_blank" rel="noopener" href="https://wa.me/'+STORE.whatsappIntl+'?text='+msg+'">إرسال ملخص الطلب على واتساب</a> &nbsp; <a class="btn ghost" href="index.html">رجوع للمتجر</a></p>';
+    box.innerHTML='<h3>✅ طلبك اتسجل برقم #'+j.orderNumber+'</h3><p>الإجمالي: <b>'+j.total.toLocaleString()+' جنيه</b> — العربون: <b>'+j.deposit.toLocaleString()+' جنيه</b> — الباقي: <b>'+(j.total-j.deposit).toLocaleString()+' جنيه</b></p><p>📱 هتواصل معاك على واتساب، والعربون بيتدفع بعد ما نتكلم ونتفق — مفيش دفع دلوقتي.</p><p><a class="btn" target="_blank" rel="noopener" href="https://wa.me/'+STORE.whatsappIntl+'?text='+msg+'">إرسال ملخص الطلب على واتساب</a> &nbsp; <button type="button" class="btn ghost" id="orderPushBtn">🔔 فعّل الإشعارات لمتابعة طلبك</button> &nbsp; <a class="btn ghost" href="index.html">رجوع للمتجر</a></p>';
+    const opb=document.getElementById('orderPushBtn');
+    if(opb)opb.onclick=async()=>{const ok=window.subscribePush?await subscribePush(true):false; opb.textContent=ok?'🔔 الإشعارات مفعّلة':'تعذر التفعيل، حاول تاني';};
     box.scrollIntoView({behavior:'smooth'}); clearCart(); renderCart();
     try{localStorage.setItem('customerDetails',JSON.stringify({clientName:body.clientName||'',phone:body.phone||'',whatsapp:body.whatsapp||'',email:body.email||'',city:body.city||'',brandName:body.brandName||'',brandActivity:body.brandActivity||''}));}catch(ex2){}
     e.target.reset();
@@ -312,5 +314,66 @@ window.addEventListener('pageshow',(e)=>{ if(e.persisted) refreshStore(); });
 window.addEventListener('focus',()=>refreshStore());
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{});});}</script>
+
+<script>
+// Push notifications: the owner is notified about new orders/customers,
+// and a customer is notified when his order starts or is delivered.
+function urlBase64ToUint8Array(base64String){
+  const padding='='.repeat((4-base64String.length%4)%4);
+  const base64=(base64String+padding).replace(/-/g,'+').replace(/_/g,'/');
+  const raw=atob(base64); const out=new Uint8Array(raw.length);
+  for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);
+  return out;
+}
+async function subscribePush(askPermission){
+  try{
+    if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return false;
+    let perm=Notification.permission;
+    if(perm==='default'&&askPermission)perm=await Notification.requestPermission();
+    if(perm!=='granted')return false;
+    const reg=await navigator.serviceWorker.ready;
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub){
+      const r=await fetch('/api/push/public-key',{cache:'no-store'});
+      const j=await r.json();
+      if(!j.ok)return false;
+      sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(j.publicKey)});
+    }
+    let email='';
+    try{const p=JSON.parse(localStorage.getItem('customerProfile')||'null'); if(p&&p.email)email=p.email;}catch(e){}
+    const headers={'Content-Type':'application/json'};
+    const at=localStorage.getItem('adminToken'); if(at)headers['x-admin-token']=at;
+    await fetch('/api/push/subscribe',{method:'POST',headers,body:JSON.stringify({subscription:sub.toJSON(),email})});
+    return true;
+  }catch(e){return false;}
+}
+window.subscribePush=subscribePush;
+if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(()=>{});}
+async function refreshPushBtn(){
+  const b=document.getElementById('pushBtn'); if(!b)return;
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){b.style.display='none'; return;}
+  try{
+    const reg=await navigator.serviceWorker.ready;
+    const sub=await reg.pushManager.getSubscription();
+    if(sub&&Notification.permission==='granted'){b.textContent='🔔 الإشعارات مفعّلة';}
+    else if(Notification.permission==='denied'){b.textContent='🔕 الإشعارات مقفولة';}
+    else{b.textContent='🔔 فعّل الإشعارات';}
+  }catch(e){}
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  const b=document.getElementById('pushBtn'); if(!b)return;
+  refreshPushBtn();
+  if('Notification' in window&&Notification.permission==='granted')subscribePush(false).then(refreshPushBtn);
+  b.onclick=async()=>{
+    if('Notification' in window&&Notification.permission==='denied'){
+      alert('الإشعارات مقفولة من إعدادات المتصفح/الأبلكيشن. فعّلها من إعدادات الموقع وبعدين ارجع دوس هنا.');
+      return;
+    }
+    const ok=await subscribePush(true);
+    await refreshPushBtn();
+    alert(ok?'تم تفعيل الإشعارات بنجاح 🔔':'تعذر تفعيل الإشعارات، تأكد إنك سمحت بيها وحاول تاني.');
+  };
+});
+</script>
 </body>
 </html>

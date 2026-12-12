@@ -1,1 +1,18 @@
-{"dependencies":{"express":"^4.19.2","pg":"^8.12.0"},"description":"Ahmed El-Bradee designer-services store — public store + password-protected admin panel, deployable on Render/Vercel from GitHub.","engines":{"node":">=20"},"license":"MIT","main":"server.js","name":"ahmed-el-bradee-store-server","scripts":{"start":"node server.js"},"version":"1.0.0"}
+{
+  "dependencies": {
+    "express": "^4.19.2",
+    "pg": "^8.12.0",
+    "web-push": "^3.6.7"
+  },
+  "description": "Ahmed El-Bradee designer-services store — public store + password-protected admin panel, deployable on Render/Vercel from GitHub.",
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "main": "server.js",
+  "name": "ahmed-el-bradee-store-server",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "version": "1.0.0"
+}

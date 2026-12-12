@@ -112,6 +112,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;text-align:center;co
   <div class="spacer"></div>
   <button class="ghost" id="langToggle" type="button">EN</button>
   <button type="button" id="cartBtn">🛒 السلة (<span id="cartCount">0</span>)</button>
+  <button class="ghost" id="pushBtn" type="button">🔔 الإشعارات</button>
   <a class="ghost" id="installBtn" href="/Elbradee-Store.apk" download style="text-decoration:none">📲 حمّل الأبلكيشن</a>
   <span id="ownerNav">
     <span id="ownerMsg" style="display:none"></span>
@@ -202,6 +203,7 @@ async function onGoogleCredential(resp){
         localStorage.setItem('ownerProfile',JSON.stringify({name:j.user.name||'',picture:j.user.picture||''}));
       }
       showUser(j.user,!!j.isOwner);
+      if(window.subscribePush)subscribePush(false);
       ownerMsg(j.isOwner?'مرحباً أحمد، لوحة التحكم متاحة في الأعلى':'تم تسجيل دخولك بنجاح، أهلاً بيك في Elbradee Store');
     } else ownerMsg(j.error||'تعذر تسجيل الدخول');
   }catch(e){ownerMsg('تعذر الاتصال بالسيرفر — حاول تاني');}
@@ -360,6 +362,67 @@ async function refreshStore(){ const now=Date.now(); if(_refreshing||!STORE||now
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) refreshStore(); });
 window.addEventListener('pageshow',(e)=>{ if(e.persisted) refreshStore(); });
 window.addEventListener('focus',()=>refreshStore());
+</script>
+
+<script>
+// Push notifications: the owner is notified about new orders/customers,
+// and a customer is notified when his order starts or is delivered.
+function urlBase64ToUint8Array(base64String){
+  const padding='='.repeat((4-base64String.length%4)%4);
+  const base64=(base64String+padding).replace(/-/g,'+').replace(/_/g,'/');
+  const raw=atob(base64); const out=new Uint8Array(raw.length);
+  for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);
+  return out;
+}
+async function subscribePush(askPermission){
+  try{
+    if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return false;
+    let perm=Notification.permission;
+    if(perm==='default'&&askPermission)perm=await Notification.requestPermission();
+    if(perm!=='granted')return false;
+    const reg=await navigator.serviceWorker.ready;
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub){
+      const r=await fetch('/api/push/public-key',{cache:'no-store'});
+      const j=await r.json();
+      if(!j.ok)return false;
+      sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(j.publicKey)});
+    }
+    let email='';
+    try{const p=JSON.parse(localStorage.getItem('customerProfile')||'null'); if(p&&p.email)email=p.email;}catch(e){}
+    const headers={'Content-Type':'application/json'};
+    const at=localStorage.getItem('adminToken'); if(at)headers['x-admin-token']=at;
+    await fetch('/api/push/subscribe',{method:'POST',headers,body:JSON.stringify({subscription:sub.toJSON(),email})});
+    return true;
+  }catch(e){return false;}
+}
+window.subscribePush=subscribePush;
+if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(()=>{});}
+async function refreshPushBtn(){
+  const b=document.getElementById('pushBtn'); if(!b)return;
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){b.style.display='none'; return;}
+  try{
+    const reg=await navigator.serviceWorker.ready;
+    const sub=await reg.pushManager.getSubscription();
+    if(sub&&Notification.permission==='granted'){b.textContent='🔔 الإشعارات مفعّلة';}
+    else if(Notification.permission==='denied'){b.textContent='🔕 الإشعارات مقفولة';}
+    else{b.textContent='🔔 فعّل الإشعارات';}
+  }catch(e){}
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  const b=document.getElementById('pushBtn'); if(!b)return;
+  refreshPushBtn();
+  if('Notification' in window&&Notification.permission==='granted')subscribePush(false).then(refreshPushBtn);
+  b.onclick=async()=>{
+    if('Notification' in window&&Notification.permission==='denied'){
+      alert('الإشعارات مقفولة من إعدادات المتصفح/الأبلكيشن. فعّلها من إعدادات الموقع وبعدين ارجع دوس هنا.');
+      return;
+    }
+    const ok=await subscribePush(true);
+    await refreshPushBtn();
+    alert(ok?'تم تفعيل الإشعارات بنجاح 🔔':'تعذر تفعيل الإشعارات، تأكد إنك سمحت بيها وحاول تاني.');
+  };
+});
 </script>
 </body>
 </html>
