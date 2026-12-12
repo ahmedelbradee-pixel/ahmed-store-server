@@ -97,6 +97,9 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;text-align:center;co
 #ownerMsg{color:#ff8a8a;font-size:13px;font-weight:700}
 #logoutBtn{padding:8px 12px}
 @media(max-width:720px){#adminBtn{padding:7px 10px;font-size:14px}.owner-chip span{display:none}}
+#installBtn{padding:8px 12px;white-space:nowrap}
+#installHint{background:#1d1808;border-bottom:1px solid var(--gold);color:var(--gold2);text-align:center;padding:10px 16px;font-weight:700}
+@media(max-width:720px){#installBtn{padding:7px 10px;font-size:14px}}
 </style>
 </head>
 <body>
@@ -109,6 +112,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;text-align:center;co
   <div class="spacer"></div>
   <button class="ghost" id="langToggle" type="button">EN</button>
   <button type="button" id="cartBtn">🛒 السلة (<span id="cartCount">0</span>)</button>
+  <button class="ghost" id="installBtn" type="button">📲 حمّل الأبلكيشن</button>
   <span id="ownerNav">
     <span id="ownerMsg" style="display:none"></span>
     <span id="ownerChip" class="owner-chip" style="display:none"></span>
@@ -117,6 +121,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;text-align:center;co
     <div id="gSignIn"></div>
   </span>
 </div></header>
+<div id="installHint" style="display:none"></div>
 
 <main class="wrap">
 <section class="hero">
@@ -131,8 +136,6 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;text-align:center;co
     <div><b>21</b><span>خدمة متنوعة</span></div>
   </div>
   <p><a class="btn" href="#services">تصفّح الخدمات واطلب</a> &nbsp; <a class="btn ghost" id="behanceLink" href="https://www.behance.net/ahmedelbradee" target="_blank" rel="noopener">شوف البورتفوليو على Behance ↗</a></p>
-  <p><button class="btn ghost" id="installBtn" type="button">📲 ثبّت أبلكيشن المتجر على موبايلك</button></p>
-  <p class="muted" id="installHint" style="display:none;font-size:14px"></p>
 </section>
 
 <div class="steps" id="stepsBar">

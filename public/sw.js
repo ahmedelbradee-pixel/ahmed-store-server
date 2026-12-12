@@ -1,7 +1,7 @@
 // Ahmed El-Bradee store app (PWA) service worker.
 // Online always wins: pages and API are network-first so prices and orders
 // are never stale. The cache is only an offline fallback plus static icons.
-const CACHE = 'ae-store-v1';
+const CACHE = 'ae-store-v2';
 const STATIC = ['/favicon-192.png', '/favicon-512.png', '/apple-touch-icon.png', '/favicon.ico', '/site.webmanifest', '/og-image.jpg'];
 
 self.addEventListener('install', (e) => {
