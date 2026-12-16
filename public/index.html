@@ -131,7 +131,7 @@ body.app-mode .cartbar{bottom:76px}
     <span id="installMenu" style="display:none;position:absolute;top:calc(100% + 8px);inset-inline-end:0;min-width:220px;background:#17171a;border:1px solid var(--gold);border-radius:12px;padding:8px;z-index:60;box-shadow:0 12px 32px rgba(0,0,0,.55)">
       <a id="dlAndroid" href="/Elbradee-Store.apk" download>🤖 أندرويد</a>
       <button type="button" id="dlIphone">🍎 آيفون</button>
-      <button type="button" id="dlPc">💻 كمبيوتر (PC)</button>
+      <a id="dlPc" href="https://github.com/ahmedelbradee-pixel/ahmed-store-server/releases/download/pc-v1.0.0/Elbradee-Store-PC.zip">💻 كمبيوتر (PC)</a>
     </span>
   </span>
   <style>
@@ -359,14 +359,9 @@ document.addEventListener('DOMContentLoaded',()=>{
     menu.style.display='none';
     showHint('🍎 على الآيفون: افتح المتجر في Safari، دوس زرار المشاركة، واختار «Add to Home Screen» وبعدين «Add». هتلاقي أيقونة المتجر على الشاشة الرئيسية وبيفتح كأبلكيشن بملء الشاشة، والإشعارات بتتفعل من جواه.');
   });
-  document.getElementById('dlPc').addEventListener('click',async()=>{
+  document.getElementById('dlPc').addEventListener('click',()=>{
     menu.style.display='none';
-    if(deferredPrompt){
-      deferredPrompt.prompt();
-      const r=await deferredPrompt.userChoice;
-      if(r&&r.outcome==='accepted'){deferredPrompt=null; showHint('💻 بيتنصب الأبلكيشن على الكمبيوتر دلوقتي، هتلاقي أيقونته على سطح المكتب.'); return;}
-    }
-    showHint('💻 على الكمبيوتر: افتح المتجر في Chrome أو Edge ودوس أيقونة التثبيت اللي في شريط العنوان (أو من القائمة ⋮ اختار «Install app»). هيتنصب كأبلكيشن بأيقونة على سطح المكتب وبيفتح في نافذة لوحده.');
+    showHint('💻 بيتنزّل أبلكيشن الكمبيوتر دلوقتي (ملف مضغوط صغير). فك الضغط عنه وشغّل «Elbradee Store.exe» من جوه الفولدر، وخلي ملف resources.neu جنبه زي ما هو. لو الويندوز طلّعلك تحذير أزرق أول مرة، دوس «More info» وبعدين «Run anyway».');
   });
 });
 </script>
