@@ -131,7 +131,7 @@ body.app-mode .cartbar{bottom:76px}
     <span id="installMenu" style="display:none;position:absolute;top:calc(100% + 8px);inset-inline-end:0;min-width:220px;background:#17171a;border:1px solid var(--gold);border-radius:12px;padding:8px;z-index:60;box-shadow:0 12px 32px rgba(0,0,0,.55)">
       <a id="dlAndroid" href="/Elbradee-Store.apk" download>🤖 أندرويد</a>
       <button type="button" id="dlIphone">🍎 آيفون</button>
-      <a id="dlPc" href="https://github.com/ahmedelbradee-pixel/ahmed-store-server/releases/download/pc-v1.0.0/Elbradee-Store-PC.zip">💻 كمبيوتر (PC)</a>
+      <a id="dlPc" href="https://github.com/ahmedelbradee-pixel/ahmed-store-server/releases/download/pc-v1.1.0/Elbradee-Store-PC.zip">💻 كمبيوتر (PC)</a>
     </span>
   </span>
   <style>
@@ -590,6 +590,10 @@ document.addEventListener('DOMContentLoaded',()=>{
     alert(ok?'تم تفعيل الإشعارات بنجاح 🔔':'تعذر تفعيل الإشعارات، تأكد إنك سمحت بيها وحاول تاني.');
   };
 });
+</script>
+<script>
+// Clear the app icon badge when the app is opened/focused (like the phone).
+(function(){function clearBadge(){try{if(navigator.clearAppBadge)navigator.clearAppBadge().catch(function(){});}catch(e){}try{if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.controller.postMessage({type:'clear-badge'});}catch(e){}}window.addEventListener('focus',clearBadge);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')clearBadge();});clearBadge();})();
 </script>
 </body>
 </html>

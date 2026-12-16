@@ -663,5 +663,9 @@ document.addEventListener('DOMContentLoaded',()=>{
   };
 });
 </script>
+<script>
+// Clear the app icon badge when the app is opened/focused (like the phone).
+(function(){function clearBadge(){try{if(navigator.clearAppBadge)navigator.clearAppBadge().catch(function(){});}catch(e){}try{if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.controller.postMessage({type:'clear-badge'});}catch(e){}}window.addEventListener('focus',clearBadge);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')clearBadge();});clearBadge();})();
+</script>
 </body>
 </html>
