@@ -126,7 +126,18 @@ body.app-mode .cartbar{bottom:76px}
   <button class="ghost" id="langToggle" type="button">EN</button>
   <button type="button" id="cartBtn">🛒 السلة (<span id="cartCount">0</span>)</button>
   <button class="ghost" id="pushBtn" type="button">🔔 الإشعارات</button>
-  <a class="ghost" id="installBtn" href="/Elbradee-Store.apk" download style="text-decoration:none">📲 حمّل الأبلكيشن</a>
+  <span id="installWrap" style="position:relative;display:inline-block">
+    <button class="ghost" id="installBtn" type="button">📲 حمّل الأبلكيشن ▾</button>
+    <span id="installMenu" style="display:none;position:absolute;top:calc(100% + 8px);inset-inline-end:0;min-width:220px;background:#17171a;border:1px solid var(--gold);border-radius:12px;padding:8px;z-index:60;box-shadow:0 12px 32px rgba(0,0,0,.55)">
+      <a id="dlAndroid" href="/Elbradee-Store.apk" download>🤖 أندرويد</a>
+      <button type="button" id="dlIphone">🍎 آيفون</button>
+      <button type="button" id="dlPc">💻 كمبيوتر (PC)</button>
+    </span>
+  </span>
+  <style>
+  #installMenu a,#installMenu button{display:block;width:100%;text-align:start;padding:10px 12px;border-radius:8px;color:var(--text);text-decoration:none;font-weight:700;background:transparent;border:0;cursor:pointer;font-family:inherit;font-size:15px}
+  #installMenu a:hover,#installMenu button:hover{background:rgba(201,164,92,.15)}
+  </style>
   <span id="ownerNav">
     <span id="ownerMsg" style="display:none"></span>
     <span id="ownerChip" class="owner-chip" style="display:none"></span>
@@ -303,8 +314,9 @@ async function initOwnerLogin(){
 window.addEventListener('load',()=>{let n=0; const t=setInterval(()=>{if((window.google&&google.accounts)||++n>25){clearInterval(t); initOwnerLogin();}},300);});
 </script>
 <script>
-// Store app: the header button downloads the real Android APK file
-// (Elbradee Store), which wraps this same store full-screen.
+// Store app: the header button opens three install options —
+// Android downloads the real APK file (Elbradee Store v2.1),
+// iPhone uses Add to Home Screen, PC uses the PWA install prompt.
 // The service worker stays registered so the site also works as a PWA.
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{});});}
 document.addEventListener('DOMContentLoaded',()=>{
@@ -318,8 +330,8 @@ document.addEventListener('DOMContentLoaded',()=>{
     inApp=sessionStorage.getItem('inElbradeeApp')==='1';
   }catch(e){}
   if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())inApp=true;
-  if(inApp){b.style.display='none';}
-  else{b.style.display='';}
+  const wrap=document.getElementById('installWrap');
+  if(inApp&&wrap){wrap.style.display='none';}
   // App look inside the Android app and the installed shortcut; the
   // browser website keeps its normal layout. Same store, same account,
   // same data — like WhatsApp and WhatsApp Web.
@@ -332,10 +344,29 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(tabCart)tabCart.onclick=()=>{location.href='order.html';};
   const tabAccount=document.getElementById('tabAccount');
   if(tabAccount)tabAccount.onclick=()=>{window.scrollTo({top:0,behavior:'smooth'});};
-  b.addEventListener('click',()=>{
-    const h=document.getElementById('installHint');
-    h.textContent='بيتنزّل ملف الأبلكيشن دلوقتي 📲 بعد ما يخلص افتحه من «التنزيلات» ودوس تثبيت (أندرويد بس). لو طلب السماح بالتثبيت من مصدر غير معروف، اسمح له وكمّل.';
-    h.style.display='block';
+  const menu=document.getElementById('installMenu');
+  const hint=document.getElementById('installHint');
+  const showHint=(t)=>{hint.textContent=t; hint.style.display='block'; hint.scrollIntoView({behavior:'smooth',block:'nearest'});};
+  let deferredPrompt=null;
+  window.addEventListener('beforeinstallprompt',(e)=>{e.preventDefault(); deferredPrompt=e;});
+  b.addEventListener('click',(e)=>{e.stopPropagation(); menu.style.display=menu.style.display==='block'?'none':'block';});
+  document.addEventListener('click',(e)=>{if(menu.style.display==='block'&&!menu.contains(e.target))menu.style.display='none';});
+  document.getElementById('dlAndroid').addEventListener('click',()=>{
+    menu.style.display='none';
+    showHint('بيتنزّل ملف الأبلكيشن دلوقتي 📲 بعد ما يخلص افتحه من «التنزيلات» ودوس تثبيت (أندرويد بس). لو طلب السماح بالتثبيت من مصدر غير معروف، اسمح له وكمّل.');
+  });
+  document.getElementById('dlIphone').addEventListener('click',()=>{
+    menu.style.display='none';
+    showHint('🍎 على الآيفون: افتح المتجر في Safari، دوس زرار المشاركة، واختار «Add to Home Screen» وبعدين «Add». هتلاقي أيقونة المتجر على الشاشة الرئيسية وبيفتح كأبلكيشن بملء الشاشة، والإشعارات بتتفعل من جواه.');
+  });
+  document.getElementById('dlPc').addEventListener('click',async()=>{
+    menu.style.display='none';
+    if(deferredPrompt){
+      deferredPrompt.prompt();
+      const r=await deferredPrompt.userChoice;
+      if(r&&r.outcome==='accepted'){deferredPrompt=null; showHint('💻 بيتنصب الأبلكيشن على الكمبيوتر دلوقتي، هتلاقي أيقونته على سطح المكتب.'); return;}
+    }
+    showHint('💻 على الكمبيوتر: افتح المتجر في Chrome أو Edge ودوس أيقونة التثبيت اللي في شريط العنوان (أو من القائمة ⋮ اختار «Install app»). هيتنصب كأبلكيشن بأيقونة على سطح المكتب وبيفتح في نافذة لوحده.');
   });
 });
 </script>
